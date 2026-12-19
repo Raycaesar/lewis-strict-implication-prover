@@ -385,5 +385,110 @@
       "label": "18.4"
     },
     "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-009",
+    "name": "McKinsey’s reduction of B5",
+    "formula": "p ⥽ ∼∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "neg",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "minimal_system": "S1",
+    "basis_id": "S1_B1_B7",
+    "certificate": "S1-009.json",
+    "node_count": 28,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B6"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "MCKINSEY1934",
+      "printed_pages": [
+        426,
+        427
+      ],
+      "label": "Theorem 4",
+      "note": "Theorems 1–3 supply reflexivity, commutativity and double-negation elimination."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-010",
+    "name": "Historical A7 without primitive B5",
+    "formula": "∼◇p ⥽ ∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "minimal_system": "S1",
+    "basis_id": "S1_B1_B7",
+    "certificate": "S1-010.json",
+    "node_count": 50,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 163,
+      "label": "18.41",
+      "also": "LL1932 Appendix II p. 493 A7.",
+      "note": "Alternative to S1-007 using McKinsey Theorem 4 (pp. 426–427) for B5."
+    },
+    "reconstruction": "modern_native_reconstruction"
   }
 ]

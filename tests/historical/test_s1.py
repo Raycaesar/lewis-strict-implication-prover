@@ -24,6 +24,8 @@ TARGETS = {
     "S1-006": "∼◇∼p ⥽ p",
     "S1-007": "∼◇p ⥽ ∼p",
     "S1-008": "p ⥽ ◇p",
+    "S1-009": "p ⥽ ∼∼p",
+    "S1-010": "∼◇p ⥽ ∼p",
 }
 
 
@@ -60,6 +62,10 @@ def test_standalone_proof(key, catalogue, frozen):
     provenance = entry["provenance"]
     if key == "S1-005":
         assert provenance["status"] == "project_auxiliary"
+    elif key == "S1-009":
+        assert provenance["status"] == "attested_derivation"
+        assert provenance["source"] == "MCKINSEY1934"
+        assert provenance["printed_pages"] == [426, 427] and provenance["label"] == "Theorem 4"
     else:
         assert provenance["status"] == "attested_statement"
         assert provenance["source"] == "LL1932" and provenance["label"] and provenance["printed_page"]

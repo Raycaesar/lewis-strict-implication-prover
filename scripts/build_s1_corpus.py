@@ -74,9 +74,10 @@ class Construction:
                 "goal": goal.to_ast(), "root": emit(goal), "nodes": nodes}
 
 
-def theorems(c):
+def preliminaries(c):
+    """McKinsey Theorems 1–3 and the idempotence used for A7."""
     p, q = Atom("p"), Atom("q")
-    pp, pq = And(p, p), And(p, q)
+    pp = And(p, p)
     strict = "DEF_STRICT_IMP"
     b = c.postulate
 
@@ -91,7 +92,36 @@ def theorems(c):
     x = Neg(p)
     expanded = c.convert(c.sa(reflexive, p=x), strict, "expand")
     swapped = c.sb(c.sa(commute, p=x, q=Neg(x)), expanded, "arg", "arg")
-    double = c.equivalence(b("B5", P=p), c.convert(swapped, strict, "contract"))
+    elimination = c.convert(swapped, strict, "contract")
+    return reflexive, idem, commute, elimination
+
+
+def mckinsey(c, reflexive, commute, elimination):
+    """Theorem 4, printed pp. 426–427. No B5 postulate in this construction."""
+    p = Atom("p")
+    x = Neg(p)
+    xx = Neg(x)
+    xxxx = Neg(Neg(xx))
+    strict = "DEF_STRICT_IMP"
+
+    pair = c.ad(c.sa(elimination, p=xx), elimination)
+    chain = c.postulate("B6", P=xxxx, Q=xx, R=p)
+    four = c.add(StrictImp(xxxx, p), "Smp", pair, chain)
+    expanded = c.convert(four, strict, "expand")
+    swapped = c.sb(c.sa(commute, p=xxxx, q=x), expanded, "arg", "arg")
+    forward = c.convert(swapped, strict, "contract")
+    odd = c.equivalence(forward, c.sa(elimination, p=x))
+
+    identity = c.convert(reflexive, strict, "expand")
+    replaced = c.sb(odd, identity, "arg", "arg", "right")
+    return c.convert(replaced, strict, "contract")
+
+
+def modal_steps(c, idem, commute, double):
+    p, q = Atom("p"), Atom("q")
+    x, pq = Neg(p), And(p, q)
+    strict = "DEF_STRICT_IMP"
+    b = c.postulate
 
     # B4 gives (pp)q ⥽ p(pq). Change the antecedent twice, then the consequent.
     forward = c.sb(commute, b("B2", P=pq, Q=p), "right")
@@ -109,6 +139,16 @@ def theorems(c):
     actual = c.sb(c.sa(idem, p=x), exposed, "left", "arg", "arg", reverse=True)
     a7 = c.sb(double, c.sa(actual, p=x), "left", "arg", "arg", reverse=True)
 
+    return repeated, actual, a7
+
+
+def theorems(c):
+    p = Atom("p")
+    x = Neg(p)
+    strict = "DEF_STRICT_IMP"
+    reflexive, idem, commute, elimination = preliminaries(c)
+    double = c.equivalence(c.postulate("B5", P=p), elimination)
+    repeated, actual, a7 = modal_steps(c, idem, commute, double)
     expanded = c.convert(a7, strict, "expand")
     swap = c.sa(commute, p=a7.left, q=Neg(x))
     swapped = c.sb(swap, expanded, "arg", "arg")
@@ -132,33 +172,54 @@ def serialize(data):
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
 
 
+def export(output, construction, key, name, goal, provenance):
+    payload = serialize(construction.certificate(key, goal))
+    checked = check_certificate(payload, construction.spec)
+    nodes = checked.certificate.nodes
+    reasons = [node.justification for node in nodes.values()]
+    certificate = f"{key}.json"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / certificate).write_bytes(payload)
+    (output / f"{key}.txt").write_bytes((render_proof(checked) + "\n").encode())
+    return {
+        "id": key, "name": name, "formula": pretty_formula(goal), "ast": goal.to_ast(),
+        "minimal_system": "S1", "basis_id": checked.certificate.basis_id,
+        "certificate": certificate, "node_count": len(nodes),
+        "schemas": sorted({j.schema_id for j in reasons if j.kind == "postulate_instance"}),
+        "kinds": sorted({j.kind for j in reasons}),
+        "provenance": provenance, "reconstruction": "modern_native_reconstruction",
+    }
+
+
 def build(output):
     spec = load_frozen_spec(ROOT)
     construction = Construction(spec)
     catalogue = []
-    output.mkdir(parents=True, exist_ok=True)
     for key, (name, goal, page, label) in theorems(construction).items():
-        payload = serialize(construction.certificate(key, goal))
-        checked = check_certificate(payload, spec)
-        nodes = checked.certificate.nodes
-        reasons = [node.justification for node in nodes.values()]
-        certificate = f"{key}.json"
-        (output / certificate).write_bytes(payload)
-        (output / f"{key}.txt").write_bytes((render_proof(checked) + "\n").encode())
         provenance = {"status": "project_auxiliary", "historical_attribution": "pending"}
         if label:
             provenance = {"status": "attested_statement", "source": "LL1932",
                           "printed_page": page, "label": label}
         if key == "S1-007":
             provenance["also"] = "LL1932 Appendix II p. 493 A7. See PARRY1939 pp. 137–138."
-        catalogue.append({
-            "id": key, "name": name, "formula": pretty_formula(goal), "ast": goal.to_ast(),
-            "minimal_system": "S1", "basis_id": checked.certificate.basis_id,
-            "certificate": certificate, "node_count": len(nodes),
-            "schemas": sorted({j.schema_id for j in reasons if j.kind == "postulate_instance"}),
-            "kinds": sorted({j.kind for j in reasons}),
-            "provenance": provenance, "reconstruction": "modern_native_reconstruction",
-        })
+        catalogue.append(export(output, construction, key, name, goal, provenance))
+
+    # Separate recipe maps because the same formula has two derivations.
+    reduced = Construction(spec)
+    reflexive, idem, commute, elimination = preliminaries(reduced)
+    introduction = mckinsey(reduced, reflexive, commute, elimination)
+    catalogue.append(export(output, reduced, "S1-009", "McKinsey’s reduction of B5", introduction, {
+        "status": "attested_derivation", "source": "MCKINSEY1934",
+        "printed_pages": [426, 427], "label": "Theorem 4",
+        "note": "Theorems 1–3 supply reflexivity, commutativity and double-negation elimination.",
+    }))
+    double = reduced.equivalence(introduction, elimination)
+    _, _, a7 = modal_steps(reduced, idem, commute, double)
+    catalogue.append(export(output, reduced, "S1-010", "Historical A7 without primitive B5", a7, {
+        "status": "attested_statement", "source": "LL1932", "printed_page": 163, "label": "18.41",
+        "also": "LL1932 Appendix II p. 493 A7.",
+        "note": "Alternative to S1-007 using McKinsey Theorem 4 (pp. 426–427) for B5.",
+    }))
     (output / "catalogue.json").write_bytes(serialize(catalogue))
 
 
