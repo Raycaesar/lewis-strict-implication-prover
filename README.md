@@ -10,10 +10,20 @@ systems S1–S5.
 Work Max certified exact commit
 `21117f3da827f873c3ed88b578a1681aabfca7ac` with the verdict
 `M0 FOUNDATIONAL SPECIFICATION CERTIFIED`. The administrative freeze is now
-recorded, and M1 trusted-kernel implementation may begin.
+recorded.
 
 The formula/definition ASTs, normalized S1–S5 bases, and S5 bridge orientation
 are unchanged.
+
+**M1 trusted kernel independently certified.**
+
+The independent verdict `M1 TRUSTED KERNEL CERTIFIED` applies to commit
+`775c8ed2b78f7d1dfde8da19dc7da0dbd68a0d39` and Git tree
+`e9d8397c6093c638a3e5c1761a532df312719872`.
+[Hosted CI run 34302821944](https://github.com/Raycaesar/lewis-strict-implication-prover/actions/runs/34302821944)
+passed on that commit. The independent suite passed all 1,463 tests.
+
+The next milestone is the [M2 historical regression corpus](docs/ROADMAP.md#m2--historical-regression-corpus).
 
 ## Sole certificate authority
 
@@ -64,8 +74,3 @@ python scripts/validate_spec.py --freeze
 python scripts/validate_source_register.py --freeze
 python -m pytest
 ```
-
-## M1 gate
-
-The M1 gate is open following exact-SHA certification and this administrative
-frozen-status transition.
