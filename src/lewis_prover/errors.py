@@ -17,6 +17,10 @@ class FrozenSpecFingerprintError(FrozenSpecError):
     """A certified schema or definition fingerprint does not match."""
 
 
+class FrozenSpecIntegrityError(FrozenSpecError):
+    """A frozen input file or supplied Python spec fails M0 authentication."""
+
+
 class FrozenContractError(FrozenSpecError):
     """The canonical certificate contract or its lock does not match."""
 
