@@ -8,7 +8,7 @@ Search may use sophisticated modern algorithms, but every accepted proof must co
 
 # M0 — Specification normalization
 
-Current stage: **M0.6 frozen**. M1 trusted-kernel implementation may begin.
+**M0.6 foundational specification frozen.**
 
 ### Deliverables
 
@@ -40,18 +40,25 @@ No prover code should define a competing calculus.
 
 # M1 — Tiny trusted kernel
 
-Implement only what is necessary to verify proof certificates:
+**Independently certified.** The verdict `M1 TRUSTED KERNEL CERTIFIED` covers
+commit `775c8ed2b78f7d1dfde8da19dc7da0dbd68a0d39` and tree
+`e9d8397c6093c638a3e5c1761a532df312719872`.
+[Hosted CI run 34302821944](https://github.com/Raycaesar/lewis-strict-implication-prover/actions/runs/34302821944)
+passed on the certified commit. Integration merge
+`5cda607b056c103f2c347de5894e0b24fe011104` preserves that tree exactly.
 
-- [ ] immutable formula AST
-- [ ] YAML spec loader
-- [ ] schema matching
-- [ ] uniform substitution checker
-- [ ] replacement-of-equivalents checker
-- [ ] adjunction checker
-- [ ] strict-detachment checker
-- [ ] proof-DAG loader
-- [ ] proof-DAG checker
-- [ ] deterministic line-by-line renderer
+### Completed deliverables
+
+- [x] immutable formula AST
+- [x] YAML spec loader
+- [x] schema matching
+- [x] uniform substitution checker
+- [x] replacement-of-equivalents checker
+- [x] adjunction checker
+- [x] strict-detachment checker
+- [x] proof-DAG loader
+- [x] proof-DAG checker
+- [x] deterministic line-by-line renderer
 
 No automatic theorem search yet.
 
@@ -63,7 +70,9 @@ Hand-written certificates can be checked, and malformed variants are reliably re
 
 # M2 — Historical regression corpus
 
-Initial targets:
+**Next milestone**
+
+### Initial targets
 
 - [ ] a direct S1 theorem such as reflexive strict implication;
 - [ ] S1 derivation of historical A7;
@@ -172,6 +181,11 @@ Possible later work:
 
 
 ---
+
+## Historical M0 milestones
+
+The gate statements below describe each repair at the time it was made.
+M0.6 closed the remaining prerequisites for M1.
 
 # M0.3 — Foundational certificate repair
 

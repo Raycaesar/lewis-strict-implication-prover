@@ -2,8 +2,11 @@
 
 ## Current milestone
 
-M0.6 is frozen at the certified foundational specification. M1 implementation may begin without
-changing the frozen M0 logical or certificate contract.
+The M0.6 foundational specification is frozen. The M1 trusted kernel is
+independently certified at commit `775c8ed2b78f7d1dfde8da19dc7da0dbd68a0d39`.
+See [the roadmap](docs/ROADMAP.md#m1--tiny-trusted-kernel) for the certified tree
+and hosted CI run. M2, the historical regression corpus, is next.
+Preserve the frozen M0 logical and certificate contract.
 
 ## Machine-readable authorities
 
