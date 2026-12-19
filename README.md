@@ -23,7 +23,8 @@ The independent verdict `M1 TRUSTED KERNEL CERTIFIED` applies to commit
 [Hosted CI run 34302821944](https://github.com/Raycaesar/lewis-strict-implication-prover/actions/runs/34302821944)
 passed on that commit. The independent suite passed all 1,463 tests.
 
-The next milestone is the [M2 historical regression corpus](docs/ROADMAP.md#m2--historical-regression-corpus).
+[M2 is underway](docs/ROADMAP.md#m2--historical-regression-corpus). The first
+[S1 corpus](proofs/historical/s1/) includes eight standalone proofs, including A7.
 
 ## Sole certificate authority
 

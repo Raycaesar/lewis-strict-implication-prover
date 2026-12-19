@@ -70,19 +70,22 @@ Hand-written certificates can be checked, and malformed variants are reliably re
 
 # M2 — Historical regression corpus
 
-**Next milestone**
+**In progress.** [M2.1](../proofs/historical/s1/) covers eight S1 goals on
+`S1_B1_B7`, including A7 (S1-007). Tests exercise all six certificate kinds
+and reject individual mutations of every conclusion. S2–S5 and the bridge
+remain open.
 
 ### Initial targets
 
-- [ ] a direct S1 theorem such as reflexive strict implication;
-- [ ] S1 derivation of historical A7;
-- [ ] a nontrivial S1 theorem requiring multiple primitive steps;
+- [x] a direct S1 theorem such as reflexive strict implication;
+- [x] S1 derivation of historical A7;
+- [x] a nontrivial S1 theorem requiring multiple primitive steps;
 - [ ] a theorem characteristically using B8 in S2;
 - [ ] a theorem characteristically using A8 in S3;
 - [ ] an S4 result using C10;
 - [ ] an S5 result using C11;
 - [ ] the C10 + C12 → C11 Shen-related bridge/proof;
-- [ ] negative certificate tests for each rule.
+- [x] negative certificate tests for each rule.
 
 ### Exit criterion
 
