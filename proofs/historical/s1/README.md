@@ -7,7 +7,7 @@ statement provenance. S1 is the first system in the requested S1–S5 range.
 The schema lists describe these particular proofs and make no independence
 or shortest-proof claims.
 
-| Proof | Goal | Printed statement in Lewis and Langford |
+| Proof | Goal | Printed statement or source |
 | --- | --- | --- |
 | [S1-001](S1-001.txt) | p ⥽ p | 12.1, pp. 127–128 |
 | [S1-002](S1-002.txt) | p ≡ₛ (p ∧ p) | 12.7, p. 132 |
@@ -17,6 +17,23 @@ or shortest-proof claims.
 | [S1-006](S1-006.txt) | ∼◇∼p ⥽ p | 18.42, p. 163 |
 | [S1-007](S1-007.txt) | ∼◇p ⥽ ∼p | 18.41, p. 163 and Appendix II A7, p. 493 |
 | [S1-008](S1-008.txt) | p ⥽ ◇p | 18.4, p. 163 |
+| [S1-009](S1-009.txt) | p ⥽ ∼∼p | 11.5, p. 125. Reduction by McKinsey, Theorem 4, pp. 426–427 |
+| [S1-010](S1-010.txt) | ∼◇p ⥽ ∼p | Same statement as S1-007, alternative reconstruction |
+
+## McKinsey and the two A7 proofs
+
+McKinsey (1934), *A Reduction in Number of the Postulates for C. I. Lewis’
+System of Strict Implication*, p. 425, gives the definitions and operations.
+Page 426 derives Theorems 1–3 and begins Theorem 4, completed on p. 427.
+In S1-009 the respective conclusions occur at lines 11, 4, 15 and 28.
+The renderer orders independent branches by their use in the DAG.
+
+Theorem 3 at ∼∼p and at p gives ∼∼∼∼p ⥽ p via 11.6. Commuting
+the factors in its expansion yields ∼p ⥽ ∼∼∼p. Theorem 3 at ∼p
+supplies the converse. Replace ∼p in expanded reflexivity and contract
+to get 11.5. S1-010 uses this entire derivation in place of S1-007's B5
+instance. This combination is a project reconstruction. Both certificates
+declare the full S1 basis.
 
 ## Historical evidence
 
@@ -48,6 +65,10 @@ fixed list of inferences using M1 transformations. It shares identical
 formulas and emits each goal's transitive dependencies afresh. M1 checks
 the serialized bytes before rendering. Neither the catalogue nor the other
 proofs supply premises to the verifier.
+
+S1-005 is also suggested by L&L 12.5 and 12.7 (p. 132). Reordering
+and regrouping the three factors puts the two copies of p together,
+where idempotence applies. The exact statement remains unattributed.
 
 For S1-005 the reverse implication starts from B4 at p, p, q. Replacing
 the doubled factor on the left and commuting each side gives the desired

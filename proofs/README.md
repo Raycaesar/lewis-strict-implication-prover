@@ -1,16 +1,8 @@
 # Proof Library
 
-The [S1 corpus](historical/s1/) contains eight standalone native certificates,
-checked line-by-line renderings and a [theorem catalogue](historical/s1/catalogue.json).
-
-Suggested future layout:
-
-```text
-proofs/
-├── historical/
-├── derived/
-└── bridges/
-```
+The [historical corpus](historical/) contains thirteen standalone native
+certificates across S1–S4. Each system has a catalogue and checked
+line-by-line renderings. See the [reproduction instructions](historical/#reproduction).
 
 ## Rule
 
@@ -22,7 +14,7 @@ A derived theorem should declare:
 
 - theorem ID;
 - formula;
-- minimal claimed system;
+- declared system and basis, with any minimality claim separately justified;
 - provenance;
 - certificate path;
 - primitive-only expansion status.

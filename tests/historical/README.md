@@ -1,25 +1,18 @@
 # Historical regression tests
 
-[The first S1 corpus](../../proofs/historical/s1/) contains eight modern
-reconstructions. `test_s1.py` checks independent targets, exact basis,
-catalogue data, primitive dependencies, rendering, regeneration and the
-production CLI. Each node is mutated separately. A mutated root also gets
-a matching goal so inference checking must catch the defect. Targeted attacks
-assert the failing node and rejection category.
+[The corpus](../../proofs/historical/) contains thirteen proofs in S1–S4.
+`test_corpus.py` checks independently specified goals, exact bases and
+schema sets, catalogue data, production rendering, regeneration and CLI
+acceptance. Each node is mutated separately, including roots with synchronized
+goals. Rejections must identify the expected defect.
+
+Two further checks separate kernel acceptance from corpus requirements.
+For every ID a valid proof of a different goal must fail the identity check.
+For S1-009, S1-010, S3-001 and S4-001, replacing McKinsey's derivation by
+a legal B5 instance and pruning unused steps must pass M1 and fail the
+dependency check.
 
 ## Remaining queue
-
-### S2
-
-- theorem whose proof genuinely requires the B8 extension relative to the selected proof route.
-
-### S3
-
-- theorem/proof using A8.
-
-### S4
-
-- theorem/proof using C10.
 
 ### S5
 
