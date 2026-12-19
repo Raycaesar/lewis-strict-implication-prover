@@ -1,6 +1,7 @@
 # Proof Library
 
-This directory will contain checked proof certificates and certified derived macros.
+The [S1 corpus](historical/s1/) contains eight standalone native certificates,
+checked line-by-line renderings and a [theorem catalogue](historical/s1/catalogue.json).
 
 Suggested future layout:
 

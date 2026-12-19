@@ -1,0 +1,6 @@
+S1 / S1_B1_B7  proof "S1-002"
+1. p ⥽ p ∧ p    B3 {"P" ↦ p}  [id="n01"]
+2. p ∧ p ⥽ p    B2 {"P" ↦ p, "Q" ↦ p}  [id="n02"]
+3. (p ⥽ p ∧ p) ∧ (p ∧ p ⥽ p)    Ad 1, 2  [id="n03"]
+4. p ≡ₛ p ∧ p    Df DEF_EQUIV_S contract 3 @ []  [id="n04"]
+Goal: p ≡ₛ p ∧ p  (root line 4)
