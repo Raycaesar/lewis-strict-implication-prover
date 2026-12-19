@@ -1,20 +1,13 @@
-# Historical Regression Tests
+# Historical regression tests
 
-This directory will contain theorem-level tests based on historically attested Lewis-system derivations.
+[The first S1 corpus](../../proofs/historical/s1/) contains eight modern
+reconstructions. `test_s1.py` checks independent targets, exact basis,
+catalogue data, primitive dependencies, rendering, regeneration and the
+production CLI. Each node is mutated separately. A mutated root also gets
+a matching goal so inference checking must catch the defect. Targeted attacks
+assert the failing node and rejection category.
 
-The purpose is twofold:
-
-1. verify that the normalized calculus reproduces intended historical theorems;
-2. catch regressions in the trusted kernel.
-
-## Initial test queue
-
-### S1
-
-- reflexive strict implication;
-- the formula historically labelled A7, reconstructed as an S1 theorem;
-- at least one multi-step theorem using substitution, adjunction, and strict detachment;
-- replacement-of-equivalents example once `equiv_s` handling is frozen.
+## Remaining queue
 
 ### S2
 
