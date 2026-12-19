@@ -1,0 +1,290 @@
+{
+  "proof_id": "S2-001",
+  "system": "S2",
+  "basis_id": "S2_B1_B8",
+  "goal": {
+    "op": "strict_imp",
+    "left": {
+      "op": "poss",
+      "arg": {
+        "op": "and",
+        "left": {
+          "op": "atom",
+          "name": "p"
+        },
+        "right": {
+          "op": "atom",
+          "name": "q"
+        }
+      }
+    },
+    "right": {
+      "op": "poss",
+      "arg": {
+        "op": "atom",
+        "name": "q"
+      }
+    }
+  },
+  "root": "n06",
+  "nodes": {
+    "n01": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        },
+        "right": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "q"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B1",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "p"
+          },
+          "Q": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      }
+    },
+    "n02": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "q"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        },
+        "right": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B1",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "q"
+          },
+          "Q": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "n03": {
+      "conclusion": {
+        "op": "and",
+        "left": {
+          "op": "strict_imp",
+          "left": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "q"
+            }
+          },
+          "right": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "q"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        },
+        "right": {
+          "op": "strict_imp",
+          "left": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "q"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          },
+          "right": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "q"
+            }
+          }
+        }
+      },
+      "justification": {
+        "kind": "Ad",
+        "parents": [
+          "n01",
+          "n02"
+        ]
+      }
+    },
+    "n04": {
+      "conclusion": {
+        "op": "equiv_s",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        },
+        "right": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "q"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "justification": {
+        "kind": "definition_conversion",
+        "definition_id": "DEF_EQUIV_S",
+        "direction": "contract",
+        "occurrence_path": [],
+        "parents": [
+          "n03"
+        ]
+      }
+    },
+    "n05": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "poss",
+          "arg": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "q"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        },
+        "right": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B8",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "q"
+          },
+          "Q": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "n06": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "poss",
+          "arg": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "q"
+            }
+          }
+        },
+        "right": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      },
+      "justification": {
+        "kind": "Sb",
+        "occurrence_path": [
+          "left",
+          "arg"
+        ],
+        "direction": "right_to_left",
+        "parents": [
+          "n04",
+          "n05"
+        ]
+      }
+    }
+  }
+}

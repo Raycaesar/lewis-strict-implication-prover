@@ -22,8 +22,9 @@ def ast_map(values):
 class Construction:
     """Keep one recipe per surface formula and export only a goal's ancestors."""
 
-    def __init__(self, spec):
+    def __init__(self, spec, basis_id="S1_B1_B7"):
         self.spec = spec
+        self.basis = spec.bases[basis_id]
         self.steps = {}
 
     def add(self, formula, kind, *parents, **fields):
@@ -70,13 +71,19 @@ class Construction:
                 nodes[key] = {"conclusion": formula.to_ast(), "justification": justification}
             return ids[formula]
 
-        return {"proof_id": proof_id, "system": "S1", "basis_id": "S1_B1_B7",
+        return {"proof_id": proof_id, "system": self.basis.system_id,
+                "basis_id": self.basis.basis_id,
                 "goal": goal.to_ast(), "root": emit(goal), "nodes": nodes}
+
+
+def commutativity(c):
+    p, q = Atom("p"), Atom("q")
+    return c.equivalence(c.postulate("B1", P=p, Q=q), c.postulate("B1", P=q, Q=p))
 
 
 def preliminaries(c):
     """McKinsey Theorems 1–3 and the idempotence used for A7."""
-    p, q = Atom("p"), Atom("q")
+    p = Atom("p")
     pp = And(p, p)
     strict = "DEF_STRICT_IMP"
     b = c.postulate
@@ -87,7 +94,7 @@ def preliminaries(c):
     transitivity = b("B6", P=p, Q=pp, R=p)
     reflexive = c.add(StrictImp(p, p), "Smp", pair, transitivity)
     idem = c.equivalence(duplicate, project)
-    commute = c.equivalence(b("B1", P=p, Q=q), b("B1", P=q, Q=p))
+    commute = commutativity(c)
 
     x = Neg(p)
     expanded = c.convert(c.sa(reflexive, p=x), strict, "expand")
@@ -183,7 +190,8 @@ def export(output, construction, key, name, goal, provenance):
     (output / f"{key}.txt").write_bytes((render_proof(checked) + "\n").encode())
     return {
         "id": key, "name": name, "formula": pretty_formula(goal), "ast": goal.to_ast(),
-        "minimal_system": "S1", "basis_id": checked.certificate.basis_id,
+        "system": checked.certificate.system, "basis_id": checked.certificate.basis_id,
+        **({"minimal_system": "S1"} if checked.certificate.system == "S1" else {}),
         "certificate": certificate, "node_count": len(nodes),
         "schemas": sorted({j.schema_id for j in reasons if j.kind == "postulate_instance"}),
         "kinds": sorted({j.kind for j in reasons}),

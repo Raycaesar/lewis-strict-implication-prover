@@ -14,8 +14,9 @@
         "name": "p"
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-001.json",
     "node_count": 5,
     "schemas": [
@@ -58,8 +59,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-002.json",
     "node_count": 4,
     "schemas": [
@@ -108,8 +110,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-003.json",
     "node_count": 4,
     "schemas": [
@@ -149,8 +152,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-004.json",
     "node_count": 17,
     "schemas": [
@@ -212,8 +216,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-005.json",
     "node_count": 17,
     "schemas": [
@@ -259,8 +264,9 @@
         "name": "p"
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-006.json",
     "node_count": 25,
     "schemas": [
@@ -309,8 +315,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-007.json",
     "node_count": 37,
     "schemas": [
@@ -357,8 +364,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-008.json",
     "node_count": 42,
     "schemas": [
@@ -407,8 +415,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-009.json",
     "node_count": 28,
     "schemas": [
@@ -461,8 +470,9 @@
         }
       }
     },
-    "minimal_system": "S1",
+    "system": "S1",
     "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
     "certificate": "S1-010.json",
     "node_count": 50,
     "schemas": [
