@@ -30,3 +30,14 @@ def test_policy(s, tmp_path, require, forbid, error):
         policy.check(actual)
         assert proc.returncode == 0
         s.import_bytes((out / "proof.json").read_bytes(), policy=policy)
+
+
+@pytest.mark.parametrize("args", [
+    ["--list", "--forbid", "b5"], ["a7", "p", "--forb", "B5"],
+    ["a7", "p", "--no-b5", "--require", "B5"],
+])
+def test_invalid_options(tmp_path, args):
+    out = tmp_path / "invalid"
+    proc = subprocess.run([sys.executable, "-m", "lewis_prover.derived", *args,
+                           "--output", out], capture_output=True)
+    assert proc.returncode and not out.exists()

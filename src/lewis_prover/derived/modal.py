@@ -78,7 +78,15 @@ class Modal(Core):
         return self.lift(self.postulate("B2", P=x, Q=y))
 
     def bridge(self, schema: str) -> Ref:
-        """Historical closed proof at p (at p,q for B8), checked in its own basis."""
+        """Read a fresh native recovery in its destination basis."""
+        if schema == "A8":
+            if self.basis.basis_id != S4:
+                raise PolicyError(f"no template for A8 in {self.basis.basis_id}")
+            goal = instantiate_schema("A8", dict(P=p, Q=q), self.spec)
+            deps = AUX | {"B4", "C10"}
+            raw = (self.corpus.parent / "derived/A8.json").read_bytes()
+            return self.import_bytes(raw, proof_id="M3", goal=goal,
+                                     policy=Policy(deps, self.basis.schemas - deps))
         if schema == "B8":
             name, basis, deps, env = "S3-001", S3, AUX | {"A8"}, dict(P=p, Q=q)
         elif schema == "C11":
@@ -173,3 +181,39 @@ class Modal(Core):
 
     def combined(self, x: Formula) -> Ref:
         return self.transitive(self.collapse(x), self.c11_equivalence(x))
+
+
+# This finite routing table selects proofs only. M1 checks each emitted DAG.
+ROUTES = MappingProxyType({
+    (S1, S2): frozenset(),
+    (S2, S3): frozenset({"B8"}),
+    (S3, S4): frozenset({"A8"}),
+    (S4, PRIMARY): frozenset({"C10"}),
+    (S4, ALT): frozenset(),
+    (PRIMARY, ALT): frozenset({"C11"}),
+    (ALT, PRIMARY): frozenset({"C10", "C12"}),
+})
+
+
+def replay_path(spec: FrozenSpec, corpus: Path, raw: bytes, path: tuple[str, ...],
+                *, policy: Policy = Policy()) -> tuple[Replay, ...]:
+    """Selecting an explicit simple path authorizes its listed recoveries.
+
+    Apply policy to the final delivery. Intermediate proofs have their own bases.
+    """
+    if type(path) is not tuple or not 2 <= len(path) <= len(spec.bases):
+        raise PolicyError("expected a bounded tuple of bases")
+    if len(set(path)) != len(path):
+        raise PolicyError("cyclic replay path")
+    edges = tuple(zip(path, path[1:]))
+    for edge in edges:
+        if edge not in ROUTES:
+            raise PolicyError(f"unsupported replay edge {edge}")
+    runs = []
+    for origin, dest in edges:
+        target = Modal(spec, spec.bases[dest].system_id, dest, corpus)
+        run = target.replay(raw, source_basis=origin, replace=ROUTES[origin, dest],
+                            policy=policy if dest == path[-1] else Policy())
+        runs.append(run)
+        raw = run.result.raw
+    return tuple(runs)
