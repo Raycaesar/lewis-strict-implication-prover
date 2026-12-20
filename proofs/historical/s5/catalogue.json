@@ -60,5 +60,80 @@
       "note": "Use C11 on the primary S5 basis and instantiate 18.42 at ◇p for the converse."
     },
     "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S5-002",
+    "name": "C11 from C10 and C12",
+    "formula": "◇p ⥽ ∼◇∼◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "poss",
+              "arg": {
+                "op": "atom",
+                "name": "p"
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "S5",
+    "basis_id": "S5_ALT_B1_B7_C10_C12",
+    "certificate": "S5-002.json",
+    "node_count": 71,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7",
+      "C10",
+      "C12"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        492,
+        497,
+        498,
+        501
+      ],
+      "label": "(14)",
+      "note": "Page 492, footnote 1 credits Y. T. Shen (Shen Yuting) with (14) on p. 498. This reconstruction expands C10.1 and applies it to C12 at ◇p."
+    },
+    "reconstruction": "modern_native_reconstruction",
+    "bridge": {
+      "id": "C10_C12_DERIVE_C11",
+      "from_basis_id": "S5_PRIMARY_B1_B7_C11",
+      "into_basis_id": "S5_ALT_B1_B7_C10_C12",
+      "expanded_certificate_basis_id": "S5_ALT_B1_B7_C10_C12",
+      "recovered_primitive_schemas": [
+        "C11"
+      ]
+    }
   }
 ]

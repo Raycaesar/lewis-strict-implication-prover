@@ -68,6 +68,13 @@ def c11_equivalence(c):
     return c.equivalence(c.postulate("C11", P=p), c.sa(actual, p=Poss(p)))
 
 
+def shen(c):
+    """Appendix II (14). Expand both directions of C10.1 in the alternative basis."""
+    equivalence = becker_equivalence(c)
+    instance = c.postulate("C12", P=Poss(Atom("p")))
+    return c.sb(equivalence, instance, "right", "arg", "arg", "arg")
+
+
 def build(output):
     build_s1(output / "s1")
     spec = load_frozen_spec(ROOT)
@@ -93,10 +100,22 @@ def build(output):
             "source": "LL1932", "printed_pages": [163, 497, 501], "label": "C11",
             "note": "Use C11 on the primary S5 basis and instantiate 18.42 at ◇p for the converse.",
         }),
+        ("S5-002", "S5_ALT_B1_B7_C10_C12", shen, "C11 from C10 and C12", {
+            "source": "LL1932", "printed_pages": [492, 497, 498, 501], "label": "(14)",
+            "note": "Page 492, footnote 1 credits Y. T. Shen (Shen Yuting) with (14) on p. 498. "
+                    "This reconstruction expands C10.1 and applies it to C12 at ◇p.",
+        }),
     ]:
         c = Construction(spec, basis)
         directory = output / c.basis.system_id.lower()
         entry = export(directory, c, key, name, recipe(c), {"status": "attested_derivation", **provenance})
+        if key == "S5-002":
+            obligations = spec.systems["systems"]["S5"]["bridge_obligations"]
+            bridge, = [item for item in obligations if item["id"] == "C10_C12_DERIVE_C11"]
+            entry["bridge"] = {field: bridge[field] for field in (
+                "id", "from_basis_id", "into_basis_id", "expanded_certificate_basis_id",
+                "recovered_primitive_schemas",
+            )}
         catalogues.setdefault(directory, []).append(entry)
     for directory, entries in catalogues.items():
         (directory / "catalogue.json").write_bytes(serialize(entries))

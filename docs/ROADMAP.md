@@ -80,7 +80,10 @@ implication form of C10.1 in S4.
 
 [M2.3 foundations](../proofs/historical/#m23-foundations) establish the
 converse of C10.1 in S1, its equivalence form in S4 and the equivalence
-form of C11 on the primary S5 basis. The Shen-related bridge remains open.
+form of C11 on the primary S5 basis. The
+[Shen reconstruction](../proofs/historical/s5/SHEN.md) recovers C11
+from C10 and C12 in the alternative S5 basis. The reverse direction
+remains open.
 
 ### Initial targets
 
@@ -91,7 +94,7 @@ form of C11 on the primary S5 basis. The Shen-related bridge remains open.
 - [x] a theorem characteristically using A8 in S3;
 - [x] an S4 result using C10;
 - [x] an S5 result using C11;
-- [ ] the C10 + C12 → C11 Shen-related bridge/proof;
+- [x] the C10 + C12 → C11 Shen-related bridge/proof;
 - [x] negative certificate tests for each rule.
 
 ### Exit criterion

@@ -1,6 +1,6 @@
 # Historical theorem corpus
 
-The sixteen certificates are independent native proofs. Each catalogue
+The seventeen certificates are independent native proofs. Each catalogue
 records a proof's declared system, basis, goal AST, actual schema and rule
 dependencies, and provenance. Paths are relative to the catalogue. The system
 identifies the basis used for verification. In particular, S3-001 proves
@@ -64,6 +64,13 @@ indicates how to recover the second. The forward direction is C11.
 For the converse, substitute ◇p for p in 18.42 (p. 163), reconstructed
 as in S1-006. Lines 28–29 adjoin the directions and contract DEF_EQUIV_S.
 This proof uses neither C10 nor C12 and establishes no bridge between bases.
+
+### Shen’s direction
+
+[S5-002](s5/S5-002.txt) proves ◇p ⥽ ∼◇∼◇p from C10 and C12 in the
+alternative S5 basis. The [historical comparison](s5/SHEN.md) maps
+Appendix II, p. 498 (14) to the expanded proof and explains the credit
+on p. 492, footnote 1.
 
 ## Reproduction
 

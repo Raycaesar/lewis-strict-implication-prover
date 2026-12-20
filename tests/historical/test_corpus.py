@@ -32,11 +32,13 @@ TARGETS = {
     "S4-001": "◇◇p ⥽ ◇p",
     "S4-002": "◇◇p ≡ₛ ◇p",
     "S5-001": "◇p ≡ₛ ∼◇∼◇p",
+    "S5-002": "◇p ⥽ ∼◇∼◇p",
 }
 BASES = {
     "S1": "S1_B1_B7", "S2": "S2_B1_B8", "S3": "S3_B1_B7_A8",
     "S4": "S4_B1_B7_C10", "S5": "S5_PRIMARY_B1_B7_C11",
 }
+S5_ALT = "S5_ALT_B1_B7_C10_C12"
 DEPENDENCIES = {
     "S1-001": "B2 B3 B6",
     "S1-002": "B2 B3",
@@ -54,8 +56,9 @@ DEPENDENCIES = {
     "S4-001": "B1 B2 B3 B6 C10",
     "S4-002": "B1 B2 B3 B4 B6 B7 C10",
     "S5-001": "B1 B2 B3 B4 B7 C11",
+    "S5-002": "B1 B2 B3 B4 B6 B7 C10 C12",
 }
-REDUCED = ("S1-009", "S1-010", "S1-011", "S3-001", "S4-001", "S4-002")
+REDUCED = ("S1-009", "S1-010", "S1-011", "S3-001", "S4-001", "S4-002", "S5-002")
 SOURCES = {
     "S1-009": ("MCKINSEY1934", "Theorem 4", [426, 427]),
     "S1-010": ("LL1932", "18.41", [163]),
@@ -65,6 +68,7 @@ SOURCES = {
     "S4-001": ("LL1932", "C10.1", [497]),
     "S4-002": ("LL1932", "C10.1", [497]),
     "S5-001": ("LL1932", "C11", [163, 497, 501]),
+    "S5-002": ("LL1932", "(14)", [492, 497, 498, 501]),
 }
 
 
@@ -91,10 +95,14 @@ def catalogue():
     return result
 
 
+def expected_basis(key):
+    return S5_ALT if key == "S5-002" else BASES[key[:2]]
+
+
 def check_identity(key, proof):
     assert proof.proof_id == key
     assert proof.system == key.split("-")[0]
-    assert proof.basis_id == BASES[proof.system]
+    assert proof.basis_id == expected_basis(key)
     assert proof.goal == parse_formula(TARGETS[key]), "unexpected theorem"
 
 
@@ -105,6 +113,10 @@ def check_dependencies(key, proof):
         assert "B5" not in schemas, "primitive B5 shortcut"
     assert schemas == set(DEPENDENCIES[key].split())
     return schemas
+
+
+def check_declared_schemas(entry, schemas):
+    assert entry["schemas"] == sorted(schemas), "incorrect dependency declaration"
 
 
 @pytest.mark.parametrize("key", TARGETS)
@@ -137,7 +149,7 @@ def test_standalone_proof(key, catalogue, frozen):
     kinds = {j.kind for j in reasons}
     schemas = check_dependencies(key, proof)
     assert kinds <= set(frozen.canonical_certificate_contract["kinds"])
-    assert entry["schemas"] == sorted(schemas)
+    check_declared_schemas(entry, schemas)
     assert entry["kinds"] == sorted(kinds)
     assert (render_proof(checked) + "\n").encode() == (directory(key) / f"{key}.txt").read_bytes()
 
@@ -152,7 +164,7 @@ def test_verifier_cli(repo_root, key, catalogue):
     status, details = result.stdout.splitlines()
     assert status == "VALID_CERTIFICATE"
     assert json.loads(details) == {
-        "proof_id": key, "basis_id": BASES[key[:2]], "system": key[:2],
+        "proof_id": key, "basis_id": expected_basis(key), "system": key[:2],
         "node_count": catalogue[key]["node_count"], "root": document(key)["root"],
     }
 
@@ -288,6 +300,19 @@ def test_valid_but_unintended_theorem(key, frozen):
         check_identity(key, proof)
 
 
+def prune_unused(data):
+    nodes = data["nodes"]
+    # Keep the shared ancestors that other branches still need.
+    reachable = {}
+    pending = [data["root"]]
+    while pending:
+        current = pending.pop()
+        if current not in reachable:
+            reachable[current] = nodes[current]
+            pending.extend(nodes[current]["justification"].get("parents", []))
+    data["nodes"] = reachable
+
+
 @pytest.mark.parametrize("key", REDUCED)
 def test_kernel_accepts_b5_but_reduced_proof_policy_rejects_it(key, frozen):
     data = document(key)
@@ -298,15 +323,7 @@ def test_kernel_accepts_b5_but_reduced_proof_policy_rejects_it(key, frozen):
         "kind": "postulate_instance", "schema_id": "B5",
         "schema_substitution": {"P": Atom("p").to_ast()},
     }
-    # Keep the shared ancestors that other branches still need.
-    reachable = {}
-    pending = [data["root"]]
-    while pending:
-        current = pending.pop()
-        if current not in reachable:
-            reachable[current] = nodes[current]
-            pending.extend(nodes[current]["justification"].get("parents", []))
-    data["nodes"] = reachable
+    prune_unused(data)
     proof = check_certificate(json.dumps(data).encode(), frozen).certificate
     check_identity(key, proof)
     with pytest.raises(AssertionError, match="primitive B5 shortcut"):
@@ -331,7 +348,7 @@ def test_extension_forbidden_in_s1(key, schema, frozen):
     reject(data, frozen, step, "invalid_postulate_instance", "SCHEMA_ADMISSION")
 
 
-@pytest.mark.parametrize("key", ["S1-011", "S3-001", "S4-001", "S4-002", "S5-001"])
+@pytest.mark.parametrize("key", ["S1-011", "S3-001", "S4-001", "S4-002", "S5-001", "S5-002"])
 def test_direct_b8_citation(key, frozen):
     data = document(key)
     env = {"P": Atom("p"), "Q": Atom("q")}
@@ -405,3 +422,79 @@ def test_s5_kernel_accepts_b5_but_corpus_rejects_it(frozen):
     check_identity(key, proof)
     with pytest.raises(AssertionError, match="primitive B5 shortcut"):
         check_dependencies(key, proof)
+
+
+def test_shen_direction_and_final_step(catalogue, frozen):
+    data = document("S5-002")
+    assert catalogue["S5-002"]["bridge"] == {
+        "id": "C10_C12_DERIVE_C11",
+        "from_basis_id": "S5_PRIMARY_B1_B7_C11",
+        "into_basis_id": S5_ALT,
+        "expanded_certificate_basis_id": S5_ALT,
+        "recovered_primitive_schemas": ["C11"],
+    }
+    assert data["basis_id"] == S5_ALT
+    assert data["goal"] == instantiate_schema("C11", {"P": Atom("p")}, frozen).to_ast()
+    nodes = data["nodes"]
+    root = nodes[data["root"]]["justification"]
+    assert root["kind"] == "Sb" and root["direction"] == "left_to_right"
+    assert root["occurrence_path"] == ["right", "arg", "arg", "arg"]
+    eq, instance = (nodes[k] for k in root["parents"])
+    assert eq["conclusion"] == parse_formula("◇◇p ≡ₛ ◇p").to_ast()
+    assert instance["conclusion"] == parse_formula("◇p ⥽ ∼◇∼◇◇p").to_ast()
+    assert instance["justification"] == {
+        "kind": "postulate_instance", "schema_id": "C12",
+        "schema_substitution": {"P": parse_formula("◇p").to_ast()},
+    }
+
+
+def test_direct_c11_requires_primary_basis(frozen):
+    data = document("S5-002")
+    data["nodes"] = {data["root"]: {"conclusion": data["goal"], "justification": {
+        "kind": "postulate_instance", "schema_id": "C11",
+        "schema_substitution": {"P": Atom("p").to_ast()},
+    }}}
+    reject(data, frozen, data["root"], "invalid_postulate_instance", "SCHEMA_ADMISSION")
+    data["basis_id"] = BASES["S5"]
+    proof = check_certificate(json.dumps(data).encode(), frozen).certificate
+    assert proof.goal == parse_formula(TARGETS["S5-002"])
+
+
+def test_shen_expansion_rejected_on_primary_basis(frozen):
+    data = document("S5-002")
+    data["basis_id"] = BASES["S5"]
+    c10, = [k for k, n in data["nodes"].items() if n["justification"].get("schema_id") == "C10"]
+    reject(data, frozen, c10, "invalid_postulate_instance", "SCHEMA_ADMISSION")
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_shen_implication_cannot_replace_equivalence(side, frozen):
+    data = document("S5-002")
+    nodes = data["nodes"]
+    parents = nodes[data["root"]]["justification"]["parents"]
+    pair, = nodes[parents[0]]["justification"]["parents"]
+    parents[0] = nodes[pair]["justification"]["parents"][side]
+    prune_unused(data)
+    reject(data, frozen, data["root"], "invalid_Sb", "SB_EQUIVALENCE_ROOT")
+
+
+@pytest.mark.parametrize("change", [
+    {"direction": "right_to_left"},
+    {"occurrence_path": ["right", "arg", "arg"]},
+    {"occurrence_path": ["right", "arg", "arg", "arg", "arg"]},
+])
+def test_shen_wrong_replacement(change, frozen):
+    data = document("S5-002")
+    data["nodes"][data["root"]]["justification"].update(change)
+    reject(data, frozen, data["root"], "invalid_Sb", "SB_SOURCE_MATCH")
+
+
+def test_shen_forged_dependencies(catalogue, frozen):
+    data = document("S5-002")
+    proof = check_certificate(json.dumps(data).encode(), frozen).certificate
+    actual = check_dependencies("S5-002", proof)
+    forged = sorted((actual - {"C12"}) | {"C11"})
+    with pytest.raises(AssertionError, match="incorrect dependency declaration"):
+        check_declared_schemas({**catalogue["S5-002"], "schemas": forged}, actual)
+    data["schemas"] = forged
+    reject(data, frozen, None, "closed_world_field_error", "CertificateFieldError")
