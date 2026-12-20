@@ -6,7 +6,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from ..kernel import FrozenSpec, PostulateInstance, check_certificate, instantiate_schema
-from ..syntax import And, Atom, EquivS, Formula, Neg, Poss, StrictImp
+from ..syntax import Atom, EquivS, Formula, Neg, Poss, StrictImp
 from .core import Core
 from .session import Policy, PolicyError, Ref, Result, TargetError
 
@@ -144,9 +144,11 @@ class Modal(Core):
             raise ValueError("layers must be a positive integer")
         if layers == 1:
             return self.reflexive(Poss(x))
-        base = self.collapse(x)
+        if layers == 2:
+            return self.collapse(x)
         # Specialize the original pair at each depth, then rewrite the RHS.
-        atom = self.collapse(p) if layers > 2 and x != p else base
+        atom = self.collapse(p)
+        base = atom if x == p else self.sa(atom, p=x)
         for _ in range(2, layers):
             x = Poss(x)
             base = self.transitive(self.sa(atom, p=x), base)
