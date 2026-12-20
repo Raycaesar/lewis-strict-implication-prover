@@ -7,6 +7,7 @@ import yaml
 
 
 SURFACES = (
+    "proofs/historical/s1/S1-007.json", "proofs/historical/s1/catalogue.json", "proofs/README.md",
     "src/lewis_prover/kernel/frozen_spec.py", "src/lewis_prover/syntax/formula.py",
     "src/lewis_prover/cli.py", "tests/kernel/nested/future_test.py",
     "tests/syntax/test_formula.py", "tests/m1/test_cli.py", "tests/fixtures/m1/invalid/new.json",

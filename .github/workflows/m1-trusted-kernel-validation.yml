@@ -5,6 +5,7 @@ on:
     paths:
       - "src/lewis_prover/**"
       - "tests/**"
+      - "proofs/**"
       - "scripts/**"
       - "spec/**"
       - "audit/m0/**"
@@ -16,6 +17,7 @@ on:
     paths:
       - "src/lewis_prover/**"
       - "tests/**"
+      - "proofs/**"
       - "scripts/**"
       - "spec/**"
       - "audit/m0/**"

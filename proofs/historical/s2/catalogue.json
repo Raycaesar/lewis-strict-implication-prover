@@ -1,0 +1,53 @@
+[
+  {
+    "id": "S2-001",
+    "name": "Second possibility projection",
+    "formula": "◇(p ∧ q) ⥽ ◇q",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "q"
+        }
+      }
+    },
+    "system": "S2",
+    "basis_id": "S2_B1_B8",
+    "certificate": "S2-001.json",
+    "node_count": 6,
+    "schemas": [
+      "B1",
+      "B8"
+    ],
+    "kinds": [
+      "Ad",
+      "Sb",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_page": 167,
+      "label": "19.13",
+      "note": "Exchange the variables in 19.01 and use 12.15 under possibility."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  }
+]

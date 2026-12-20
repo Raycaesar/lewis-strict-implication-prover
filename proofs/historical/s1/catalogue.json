@@ -1,0 +1,561 @@
+[
+  {
+    "id": "S1-001",
+    "name": "Reflexivity of strict implication",
+    "formula": "p ⥽ p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "atom",
+        "name": "p"
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-001.json",
+    "node_count": 5,
+    "schemas": [
+      "B2",
+      "B3",
+      "B6"
+    ],
+    "kinds": [
+      "Ad",
+      "Smp",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 127,
+      "label": "12.1"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-002",
+    "name": "Idempotence of conjunction",
+    "formula": "p ≡ₛ p ∧ p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "and",
+        "left": {
+          "op": "atom",
+          "name": "p"
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-002.json",
+    "node_count": 4,
+    "schemas": [
+      "B2",
+      "B3"
+    ],
+    "kinds": [
+      "Ad",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 132,
+      "label": "12.7"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-003",
+    "name": "Commutativity of conjunction",
+    "formula": "p ∧ q ≡ₛ q ∧ p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "and",
+        "left": {
+          "op": "atom",
+          "name": "p"
+        },
+        "right": {
+          "op": "atom",
+          "name": "q"
+        }
+      },
+      "right": {
+        "op": "and",
+        "left": {
+          "op": "atom",
+          "name": "q"
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-003.json",
+    "node_count": 4,
+    "schemas": [
+      "B1"
+    ],
+    "kinds": [
+      "Ad",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 128,
+      "label": "12.15"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-004",
+    "name": "Double-negation equivalence",
+    "formula": "p ≡ₛ ∼∼p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "neg",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-004.json",
+    "node_count": 17,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B5",
+      "B6"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 130,
+      "label": "12.3"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-005",
+    "name": "Repeated-factor elimination",
+    "formula": "p ∧ q ∧ p ≡ₛ q ∧ p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "and",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "right": {
+        "op": "and",
+        "left": {
+          "op": "atom",
+          "name": "q"
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-005.json",
+    "node_count": 17,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "project_auxiliary",
+      "historical_attribution": "pending"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-006",
+    "name": "Actuality principle",
+    "formula": "∼◇∼p ⥽ p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        }
+      },
+      "right": {
+        "op": "atom",
+        "name": "p"
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-006.json",
+    "node_count": 25,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 163,
+      "label": "18.42"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-007",
+    "name": "Historical A7",
+    "formula": "∼◇p ⥽ ∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-007.json",
+    "node_count": 37,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 163,
+      "label": "18.41",
+      "also": "LL1932 Appendix II p. 493 A7. See PARRY1939 pp. 137–138."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-008",
+    "name": "Possibility introduction",
+    "formula": "p ⥽ ◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-008.json",
+    "node_count": 42,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 163,
+      "label": "18.4"
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-009",
+    "name": "McKinsey’s reduction of B5",
+    "formula": "p ⥽ ∼∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "neg",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-009.json",
+    "node_count": 28,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B6"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "MCKINSEY1934",
+      "printed_pages": [
+        426,
+        427
+      ],
+      "label": "Theorem 4",
+      "note": "Theorems 1–3 supply reflexivity, commutativity and double-negation elimination."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-010",
+    "name": "Historical A7 without primitive B5",
+    "formula": "∼◇p ⥽ ∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-010.json",
+    "node_count": 50,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_statement",
+      "source": "LL1932",
+      "printed_page": 163,
+      "label": "18.41",
+      "also": "LL1932 Appendix II p. 493 A7.",
+      "note": "Alternative to S1-007 using McKinsey Theorem 4 (pp. 426–427) for B5."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-011",
+    "name": "Iteration of possibility",
+    "formula": "◇p ⥽ ◇◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-011.json",
+    "node_count": 56,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        163,
+        497
+      ],
+      "label": "18.4 at ◇p",
+      "note": "The converse of C10.1 already holds in S1. Recover 18.4 from the B5-free A7 proof."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  }
+]

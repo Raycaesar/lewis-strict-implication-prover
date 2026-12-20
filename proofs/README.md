@@ -1,15 +1,8 @@
 # Proof Library
 
-This directory will contain checked proof certificates and certified derived macros.
-
-Suggested future layout:
-
-```text
-proofs/
-├── historical/
-├── derived/
-└── bridges/
-```
+The [historical corpus](historical/) contains 20 standalone native
+certificates for 19 distinct goal ASTs across S1–S5. Each system has a catalogue and checked
+line-by-line renderings. See the [reproduction instructions](historical/#reproduction).
 
 ## Rule
 
@@ -21,7 +14,7 @@ A derived theorem should declare:
 
 - theorem ID;
 - formula;
-- minimal claimed system;
+- declared system and basis, with any minimality claim separately justified;
 - provenance;
 - certificate path;
 - primitive-only expansion status.

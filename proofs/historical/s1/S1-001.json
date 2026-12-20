@@ -1,0 +1,231 @@
+{
+  "proof_id": "S1-001",
+  "system": "S1",
+  "basis_id": "S1_B1_B7",
+  "goal": {
+    "op": "strict_imp",
+    "left": {
+      "op": "atom",
+      "name": "p"
+    },
+    "right": {
+      "op": "atom",
+      "name": "p"
+    }
+  },
+  "root": "n05",
+  "nodes": {
+    "n01": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "atom",
+          "name": "p"
+        },
+        "right": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B3",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "n02": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B2",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "p"
+          },
+          "Q": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "n03": {
+      "conclusion": {
+        "op": "and",
+        "left": {
+          "op": "strict_imp",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        },
+        "right": {
+          "op": "strict_imp",
+          "left": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "justification": {
+        "kind": "Ad",
+        "parents": [
+          "n01",
+          "n02"
+        ]
+      }
+    },
+    "n04": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "and",
+          "left": {
+            "op": "strict_imp",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "and",
+              "left": {
+                "op": "atom",
+                "name": "p"
+              },
+              "right": {
+                "op": "atom",
+                "name": "p"
+              }
+            }
+          },
+          "right": {
+            "op": "strict_imp",
+            "left": {
+              "op": "and",
+              "left": {
+                "op": "atom",
+                "name": "p"
+              },
+              "right": {
+                "op": "atom",
+                "name": "p"
+              }
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        },
+        "right": {
+          "op": "strict_imp",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "justification": {
+        "kind": "postulate_instance",
+        "schema_id": "B6",
+        "schema_substitution": {
+          "P": {
+            "op": "atom",
+            "name": "p"
+          },
+          "Q": {
+            "op": "and",
+            "left": {
+              "op": "atom",
+              "name": "p"
+            },
+            "right": {
+              "op": "atom",
+              "name": "p"
+            }
+          },
+          "R": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "n05": {
+      "conclusion": {
+        "op": "strict_imp",
+        "left": {
+          "op": "atom",
+          "name": "p"
+        },
+        "right": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "justification": {
+        "kind": "Smp",
+        "parents": [
+          "n03",
+          "n04"
+        ]
+      }
+    }
+  }
+}

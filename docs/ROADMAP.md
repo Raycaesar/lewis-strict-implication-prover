@@ -70,19 +70,42 @@ Hand-written certificates can be checked, and malformed variants are reliably re
 
 # M2 — Historical regression corpus
 
-**Next milestone**
+**Independent local tree review passed.** The M2 candidate at
+`58431119e79cfa01d662397a8d1afce9981d8138` has 20 certificates and
+19 distinct goal ASTs. Verify hosted CI separately by exact commit.
+
+[M2.1](../proofs/historical/s1/) covers eight S1 goals on
+`S1_B1_B7`, including A7 (S1-007). Tests exercise all six certificate kinds
+and reject individual mutations of every conclusion.
+
+[M2.2](../proofs/historical/) adds McKinsey’s reduction of B5, a second
+A7 proof without primitive B5, S2 projection, B8 from A8 in S3 and the
+implication form of C10.1 in S4.
+
+[M2.3 foundations](../proofs/historical/#m23-foundations) establish the
+converse of C10.1 in S1, its equivalence form in S4 and the equivalence
+form of C11 on the primary S5 basis. The
+[Shen reconstruction](../proofs/historical/s5/SHEN.md) recovers C11
+from C10 and C12 in the alternative S5 basis. In the primary basis,
+S5-003 proves the auxiliary equivalence for S5-004, which recovers C10.
+S5-005 recovers C12. The [S5 table](../proofs/historical/#s5-recoveries)
+records the instances at p, their sources and actual dependencies.
+
+These certificates cover individual instances. General proof translation,
+the full A-series comparison, S3 inclusion in S4, least-system analysis
+and automatic search remain outside this milestone.
 
 ### Initial targets
 
-- [ ] a direct S1 theorem such as reflexive strict implication;
-- [ ] S1 derivation of historical A7;
-- [ ] a nontrivial S1 theorem requiring multiple primitive steps;
-- [ ] a theorem characteristically using B8 in S2;
-- [ ] a theorem characteristically using A8 in S3;
-- [ ] an S4 result using C10;
-- [ ] an S5 result using C11;
-- [ ] the C10 + C12 → C11 Shen-related bridge/proof;
-- [ ] negative certificate tests for each rule.
+- [x] a direct S1 theorem such as reflexive strict implication;
+- [x] S1 derivation of historical A7;
+- [x] a nontrivial S1 theorem requiring multiple primitive steps;
+- [x] a theorem characteristically using B8 in S2;
+- [x] a theorem characteristically using A8 in S3;
+- [x] an S4 result using C10;
+- [x] an S5 result using C11;
+- [x] the C10 + C12 → C11 Shen-related bridge/proof;
+- [x] negative certificate tests for each rule.
 
 ### Exit criterion
 
@@ -91,6 +114,10 @@ The corpus passes in primitive-only mode.
 ---
 
 # M3 — Certified derived-rule library
+
+**Candidate awaiting external review.** The [untrusted library](DERIVED.md)
+constructs native DAGs and supports explicit replacement experiments.
+Hosted CI remains unverified for this candidate.
 
 Import and reconstruct useful proof patterns from Feys, Parry, McKinsey, L&L, and later literature.
 

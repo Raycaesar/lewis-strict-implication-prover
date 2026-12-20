@@ -4,9 +4,9 @@
 
 For the S1–S5 core, the canonical historical authority is:
 
-**C. I. Lewis and C. H. Langford, _Symbolic Logic_, 2nd edition, 1932.**
+**C. I. Lewis and C. H. Langford, _Symbolic Logic_, 1st edition, The Century Company, 1932.**
 
-The supplied Dover/1959 reprint may be used as the working scan where pagination reproduces the 1932 edition.
+The working scan is the second edition (Dover, 1959). Its copyright page identifies it as an unabridged, corrected republication of the 1932 first edition with a new appendix by Lewis.
 
 The relevant material includes Chapter VI and Appendix II.
 

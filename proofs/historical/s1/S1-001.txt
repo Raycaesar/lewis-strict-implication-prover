@@ -1,0 +1,7 @@
+S1 / S1_B1_B7  proof "S1-001"
+1. p ⥽ p ∧ p    B3 {"P" ↦ p}  [id="n01"]
+2. p ∧ p ⥽ p    B2 {"P" ↦ p, "Q" ↦ p}  [id="n02"]
+3. (p ⥽ p ∧ p) ∧ (p ∧ p ⥽ p)    Ad 1, 2  [id="n03"]
+4. (p ⥽ p ∧ p) ∧ (p ∧ p ⥽ p) ⥽ p ⥽ p    B6 {"P" ↦ p, "Q" ↦ p ∧ p, "R" ↦ p}  [id="n04"]
+5. p ⥽ p    Smp 3, 4  [id="n05"]
+Goal: p ⥽ p  (root line 5)

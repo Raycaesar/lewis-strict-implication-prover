@@ -1,37 +1,30 @@
-# Historical Regression Tests
+# Historical regression tests
 
-This directory will contain theorem-level tests based on historically attested Lewis-system derivations.
+[The corpus](../../proofs/historical/) contains 20 proofs of 19 distinct goal ASTs in S1–S5.
+`test_corpus.py` checks independently specified goals, exact bases and
+schema sets, catalogue data, production rendering, regeneration and CLI
+acceptance. Each node is mutated separately, including roots with synchronized
+goals. Rejections must identify the expected defect.
 
-The purpose is twofold:
+Two further checks separate kernel acceptance from corpus requirements.
+For every ID a valid proof of a different goal must fail the identity check.
+For S1-009 through S1-011, S3-001, S4-001, S4-002 and S5-002 through
+S5-005, replacing McKinsey's derivation by a legal B5 instance and pruning unused steps must pass M1 and fail the
+dependency check. For S5-001 we adjoin B5 and project the same goal
+using B2 and Smp. M1 accepts this proof and the corpus rejects its extra
+dependency. Separate tests reject C11 on the alternative basis and C10
+or C12 on the primary basis.
 
-1. verify that the normalized calculus reproduces intended historical theorems;
-2. catch regressions in the trusted kernel.
+For S5-002, the same single-node C11 instance passes on the primary
+basis and fails on the alternative basis. The expanded proof fails on
+the primary basis. Tests also reject either implication in place of
+C10.1 equivalence, reversed replacement, shifted paths and forged
+dependency lists.
 
-## Initial test queue
-
-### S1
-
-- reflexive strict implication;
-- the formula historically labelled A7, reconstructed as an S1 theorem;
-- at least one multi-step theorem using substitution, adjunction, and strict detachment;
-- replacement-of-equivalents example once `equiv_s` handling is frozen.
-
-### S2
-
-- theorem whose proof genuinely requires the B8 extension relative to the selected proof route.
-
-### S3
-
-- theorem/proof using A8.
-
-### S4
-
-- theorem/proof using C10.
-
-### S5
-
-- theorem/proof using C11;
-- C10/C12/C11 bridge regression associated with the Shen material.
+For S5-004 and S5-005, the single-node C10 and C12 instances pass on
+the alternative basis. Their expanded proofs check on the primary basis.
+Every S5 certificate fails after switching only its basis or declaring
+a mixed basis. S5-003 checks the individual replacements in item (12).
 
 ## Every positive test should have adversarial variants
 

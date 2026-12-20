@@ -1,0 +1,61 @@
+[
+  {
+    "id": "S3-001",
+    "name": "Derivation of B8 from A8",
+    "formula": "◇(p ∧ q) ⥽ ◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "and",
+          "left": {
+            "op": "atom",
+            "name": "p"
+          },
+          "right": {
+            "op": "atom",
+            "name": "q"
+          }
+        }
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S3",
+    "basis_id": "S3_B1_B7_A8",
+    "certificate": "S3-001.json",
+    "node_count": 39,
+    "schemas": [
+      "A8",
+      "B1",
+      "B2",
+      "B3",
+      "B6"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "PARRY1939",
+      "printed_pages": [
+        137,
+        138
+      ],
+      "label": "19.01",
+      "note": "Expand Parry’s use of 11.2, 30.1 and 12.44 with McKinsey’s reduction of 11.5."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  }
+]
