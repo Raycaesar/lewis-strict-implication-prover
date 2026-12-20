@@ -50,5 +50,59 @@
       "note": "Appendix II (b), implication only. Expand 12.3 and the use of 12.44 without primitive B5."
     },
     "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S4-002",
+    "name": "Possibility idempotence",
+    "formula": "◇◇p ≡ₛ ◇p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      }
+    },
+    "system": "S4",
+    "basis_id": "S4_B1_B7_C10",
+    "certificate": "S4-002.json",
+    "node_count": 69,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7",
+      "C10"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_page": 497,
+      "label": "C10.1",
+      "note": "Combine the implication proved from C10 with the S1 instance of 18.4 at ◇p."
+    },
+    "reconstruction": "modern_native_reconstruction"
   }
 ]

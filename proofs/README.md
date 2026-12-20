@@ -1,7 +1,7 @@
 # Proof Library
 
-The [historical corpus](historical/) contains thirteen standalone native
-certificates across S1–S4. Each system has a catalogue and checked
+The [historical corpus](historical/) contains sixteen standalone native
+certificates across S1–S5. Each system has a catalogue and checked
 line-by-line renderings. See the [reproduction instructions](historical/#reproduction).
 
 ## Rule

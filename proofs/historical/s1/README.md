@@ -19,6 +19,7 @@ or shortest-proof claims.
 | [S1-008](S1-008.txt) | p ⥽ ◇p | 18.4, p. 163 |
 | [S1-009](S1-009.txt) | p ⥽ ∼∼p | 11.5, p. 125. Reduction by McKinsey, Theorem 4, pp. 426–427 |
 | [S1-010](S1-010.txt) | ∼◇p ⥽ ∼p | Same statement as S1-007, alternative reconstruction |
+| [S1-011](S1-011.txt) | ◇p ⥽ ◇◇p | 18.4 at ◇p, p. 163 and C10.1 converse, p. 497 |
 
 ## McKinsey and the two A7 proofs
 
@@ -34,6 +35,12 @@ supplies the converse. Replace ∼p in expanded reflexivity and contract
 to get 11.5. S1-010 uses this entire derivation in place of S1-007's B5
 instance. This combination is a project reconstruction. Both certificates
 declare the full S1 basis.
+
+S1-011 uses S1-010 to recover 18.4 without the primitive B5 in S1-008.
+Expand A7 to ∼◇(∼◇p ∧ ∼∼p), commute the factors, then use the strict
+equivalence built from McKinsey’s Theorems 4 and 3 to replace ∼∼p by p.
+Contract to p ⥽ ◇p and substitute ◇p for p. This direction of C10.1
+is already a theorem of S1.
 
 ## Historical evidence
 

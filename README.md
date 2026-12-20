@@ -24,7 +24,7 @@ The independent verdict `M1 TRUSTED KERNEL CERTIFIED` applies to commit
 passed on that commit. The independent suite passed all 1,463 tests.
 
 [M2 is underway](docs/ROADMAP.md#m2--historical-regression-corpus). The
-[historical corpus](proofs/historical/) contains thirteen standalone S1–S4
+[historical corpus](proofs/historical/) contains sixteen standalone S1–S5
 proofs, including two derivations of A7 and McKinsey’s reduction of B5.
 
 ## Sole certificate authority

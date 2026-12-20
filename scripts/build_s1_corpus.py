@@ -9,7 +9,7 @@ from lewis_prover.kernel import (
     replace_occurrence, substitute_atoms,
 )
 from lewis_prover.render import render_proof
-from lewis_prover.syntax import And, Atom, Neg, StrictImp, pretty_formula
+from lewis_prover.syntax import And, Atom, Neg, Poss, StrictImp, pretty_formula
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "proofs/historical/s1"
@@ -124,7 +124,7 @@ def mckinsey(c, reflexive, commute, elimination):
     return c.convert(replaced, strict, "contract")
 
 
-def modal_steps(c, idem, commute, double):
+def actuality(c, idem, commute):
     p, q = Atom("p"), Atom("q")
     x, pq = Neg(p), And(p, q)
     strict = "DEF_STRICT_IMP"
@@ -144,23 +144,40 @@ def modal_steps(c, idem, commute, double):
     detached_form = c.convert(reduced, strict, "contract")
     exposed = c.convert(detached_form, strict, "expand", "left")
     actual = c.sb(c.sa(idem, p=x), exposed, "left", "arg", "arg", reverse=True)
-    a7 = c.sb(double, c.sa(actual, p=x), "left", "arg", "arg", reverse=True)
+    return repeated, actual
 
-    return repeated, actual, a7
+
+def historical_a7(c, actual, double):
+    return c.sb(double, c.sa(actual, p=Neg(Atom("p"))), "left", "arg", "arg", reverse=True)
+
+
+def possibility(c, a7, commute, double):
+    strict = "DEF_STRICT_IMP"
+    expanded = c.convert(a7, strict, "expand")
+    swap = c.sa(commute, p=a7.left, q=Neg(a7.right))
+    swapped = c.sb(swap, expanded, "arg", "arg")
+    reduced = c.sb(double, swapped, "arg", "arg", "left", reverse=True)
+    return c.convert(reduced, strict, "contract")
+
+
+def reduced_theorems(c):
+    """Use the B5-free A7 construction for the converse of C10.1."""
+    identity, idem, commute, elimination = preliminaries(c)
+    introduction = mckinsey(c, identity, commute, elimination)
+    double = c.equivalence(introduction, elimination)
+    _, actual = actuality(c, idem, commute)
+    a7 = historical_a7(c, actual, double)
+    iteration = c.sa(possibility(c, a7, commute, double), p=Poss(Atom("p")))
+    return introduction, a7, iteration
 
 
 def theorems(c):
     p = Atom("p")
-    x = Neg(p)
-    strict = "DEF_STRICT_IMP"
     reflexive, idem, commute, elimination = preliminaries(c)
     double = c.equivalence(c.postulate("B5", P=p), elimination)
-    repeated, actual, a7 = modal_steps(c, idem, commute, double)
-    expanded = c.convert(a7, strict, "expand")
-    swap = c.sa(commute, p=a7.left, q=Neg(x))
-    swapped = c.sb(swap, expanded, "arg", "arg")
-    reduced = c.sb(double, swapped, "arg", "arg", "left", reverse=True)
-    possible = c.convert(reduced, strict, "contract")
+    repeated, actual = actuality(c, idem, commute)
+    a7 = historical_a7(c, actual, double)
+    possible = possibility(c, a7, commute, double)
 
     # Printed loci identify statements. All proof recipes above are modern.
     return {
@@ -214,19 +231,21 @@ def build(output):
 
     # Separate recipe maps because the same formula has two derivations.
     reduced = Construction(spec)
-    reflexive, idem, commute, elimination = preliminaries(reduced)
-    introduction = mckinsey(reduced, reflexive, commute, elimination)
+    introduction, a7, iteration = reduced_theorems(reduced)
     catalogue.append(export(output, reduced, "S1-009", "McKinsey’s reduction of B5", introduction, {
         "status": "attested_derivation", "source": "MCKINSEY1934",
         "printed_pages": [426, 427], "label": "Theorem 4",
         "note": "Theorems 1–3 supply reflexivity, commutativity and double-negation elimination.",
     }))
-    double = reduced.equivalence(introduction, elimination)
-    _, _, a7 = modal_steps(reduced, idem, commute, double)
     catalogue.append(export(output, reduced, "S1-010", "Historical A7 without primitive B5", a7, {
         "status": "attested_statement", "source": "LL1932", "printed_page": 163, "label": "18.41",
         "also": "LL1932 Appendix II p. 493 A7.",
         "note": "Alternative to S1-007 using McKinsey Theorem 4 (pp. 426–427) for B5.",
+    }))
+    catalogue.append(export(output, reduced, "S1-011", "Iteration of possibility", iteration, {
+        "status": "attested_derivation", "source": "LL1932", "printed_pages": [163, 497],
+        "label": "18.4 at ◇p",
+        "note": "The converse of C10.1 already holds in S1. Recover 18.4 from the B5-free A7 proof.",
     }))
     (output / "catalogue.json").write_bytes(serialize(catalogue))
 

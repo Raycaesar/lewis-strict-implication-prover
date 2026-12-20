@@ -7,8 +7,8 @@ from lewis_prover.kernel import load_frozen_spec
 from lewis_prover.syntax import And, Atom, Neg, Poss
 
 from scripts.build_s1_corpus import (
-    ROOT, Construction, build as build_s1, commutativity, export, mckinsey,
-    preliminaries, serialize,
+    ROOT, Construction, actuality, build as build_s1, commutativity, export,
+    mckinsey, preliminaries, reduced_theorems, serialize,
 )
 
 
@@ -55,28 +55,51 @@ def becker(c):
     return contrapose_negatives(c, negatives, commute, double)
 
 
+def becker_equivalence(c):
+    forward = becker(c)
+    _, _, converse = reduced_theorems(c)
+    return c.equivalence(forward, converse)
+
+
+def c11_equivalence(c):
+    p = Atom("p")
+    _, idem, commute, _ = preliminaries(c)
+    _, actual = actuality(c, idem, commute)
+    return c.equivalence(c.postulate("C11", P=p), c.sa(actual, p=Poss(p)))
+
+
 def build(output):
     build_s1(output / "s1")
     spec = load_frozen_spec(ROOT)
-    for basis, recipe, name, provenance in [
-        ("S2_B1_B8", second_projection, "Second possibility projection", {
+    catalogues = {}
+    for key, basis, recipe, name, provenance in [
+        ("S2-001", "S2_B1_B8", second_projection, "Second possibility projection", {
             "source": "LL1932", "printed_page": 167, "label": "19.13",
             "note": "Exchange the variables in 19.01 and use 12.15 under possibility.",
         }),
-        ("S3_B1_B7_A8", parry, "Derivation of B8 from A8", {
+        ("S3-001", "S3_B1_B7_A8", parry, "Derivation of B8 from A8", {
             "source": "PARRY1939", "printed_pages": [137, 138], "label": "19.01",
             "note": "Expand Parry’s use of 11.2, 30.1 and 12.44 with McKinsey’s reduction of 11.5.",
         }),
-        ("S4_B1_B7_C10", becker, "Becker C10 in possibility form", {
+        ("S4-001", "S4_B1_B7_C10", becker, "Becker C10 in possibility form", {
             "source": "LL1932", "printed_page": 497, "label": "C10.1",
             "note": "Appendix II (b), implication only. Expand 12.3 and the use of 12.44 without primitive B5.",
+        }),
+        ("S4-002", "S4_B1_B7_C10", becker_equivalence, "Possibility idempotence", {
+            "source": "LL1932", "printed_page": 497, "label": "C10.1",
+            "note": "Combine the implication proved from C10 with the S1 instance of 18.4 at ◇p.",
+        }),
+        ("S5-001", "S5_PRIMARY_B1_B7_C11", c11_equivalence, "Equivalence form of C11", {
+            "source": "LL1932", "printed_pages": [163, 497, 501], "label": "C11",
+            "note": "Use C11 on the primary S5 basis and instantiate 18.42 at ◇p for the converse.",
         }),
     ]:
         c = Construction(spec, basis)
         directory = output / c.basis.system_id.lower()
-        key = f"{c.basis.system_id}-001"
         entry = export(directory, c, key, name, recipe(c), {"status": "attested_derivation", **provenance})
-        (directory / "catalogue.json").write_bytes(serialize([entry]))
+        catalogues.setdefault(directory, []).append(entry)
+    for directory, entries in catalogues.items():
+        (directory / "catalogue.json").write_bytes(serialize(entries))
 
 
 if __name__ == "__main__":

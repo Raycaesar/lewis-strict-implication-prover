@@ -76,7 +76,11 @@ and reject individual mutations of every conclusion.
 
 [M2.2](../proofs/historical/) adds McKinsey’s reduction of B5, a second
 A7 proof without primitive B5, S2 projection, B8 from A8 in S3 and the
-implication form of C10.1 in S4. S5 and the Shen-related bridge remain open.
+implication form of C10.1 in S4.
+
+[M2.3 foundations](../proofs/historical/#m23-foundations) establish the
+converse of C10.1 in S1, its equivalence form in S4 and the equivalence
+form of C11 on the primary S5 basis. The Shen-related bridge remains open.
 
 ### Initial targets
 
@@ -86,7 +90,7 @@ implication form of C10.1 in S4. S5 and the Shen-related bridge remain open.
 - [x] a theorem characteristically using B8 in S2;
 - [x] a theorem characteristically using A8 in S3;
 - [x] an S4 result using C10;
-- [ ] an S5 result using C11;
+- [x] an S5 result using C11;
 - [ ] the C10 + C12 → C11 Shen-related bridge/proof;
 - [x] negative certificate tests for each rule.
 

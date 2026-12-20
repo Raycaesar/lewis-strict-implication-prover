@@ -500,5 +500,62 @@
       "note": "Alternative to S1-007 using McKinsey Theorem 4 (pp. 426–427) for B5."
     },
     "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S1-011",
+    "name": "Iteration of possibility",
+    "formula": "◇p ⥽ ◇◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "right": {
+        "op": "poss",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "atom",
+            "name": "p"
+          }
+        }
+      }
+    },
+    "system": "S1",
+    "basis_id": "S1_B1_B7",
+    "minimal_system": "S1",
+    "certificate": "S1-011.json",
+    "node_count": 56,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        163,
+        497
+      ],
+      "label": "18.4 at ◇p",
+      "note": "The converse of C10.1 already holds in S1. Recover 18.4 from the B5-free A7 proof."
+    },
+    "reconstruction": "modern_native_reconstruction"
   }
 ]

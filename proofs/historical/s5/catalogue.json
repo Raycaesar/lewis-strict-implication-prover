@@ -1,0 +1,64 @@
+[
+  {
+    "id": "S5-001",
+    "name": "Equivalence form of C11",
+    "formula": "◇p ≡ₛ ∼◇∼◇p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "poss",
+        "arg": {
+          "op": "atom",
+          "name": "p"
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "poss",
+              "arg": {
+                "op": "atom",
+                "name": "p"
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "S5",
+    "basis_id": "S5_PRIMARY_B1_B7_C11",
+    "certificate": "S5-001.json",
+    "node_count": 29,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B7",
+      "C11"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        163,
+        497,
+        501
+      ],
+      "label": "C11",
+      "note": "Use C11 on the primary S5 basis and instantiate 18.42 at ◇p for the converse."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  }
+]

@@ -26,11 +26,17 @@ TARGETS = {
     "S1-008": "p ⥽ ◇p",
     "S1-009": "p ⥽ ∼∼p",
     "S1-010": "∼◇p ⥽ ∼p",
+    "S1-011": "◇p ⥽ ◇◇p",
     "S2-001": "◇(p ∧ q) ⥽ ◇q",
     "S3-001": "◇(p ∧ q) ⥽ ◇p",
     "S4-001": "◇◇p ⥽ ◇p",
+    "S4-002": "◇◇p ≡ₛ ◇p",
+    "S5-001": "◇p ≡ₛ ∼◇∼◇p",
 }
-BASES = {"S1": "S1_B1_B7", "S2": "S2_B1_B8", "S3": "S3_B1_B7_A8", "S4": "S4_B1_B7_C10"}
+BASES = {
+    "S1": "S1_B1_B7", "S2": "S2_B1_B8", "S3": "S3_B1_B7_A8",
+    "S4": "S4_B1_B7_C10", "S5": "S5_PRIMARY_B1_B7_C11",
+}
 DEPENDENCIES = {
     "S1-001": "B2 B3 B6",
     "S1-002": "B2 B3",
@@ -42,17 +48,23 @@ DEPENDENCIES = {
     "S1-008": "B1 B2 B3 B4 B5 B6 B7",
     "S1-009": "B1 B2 B3 B6",
     "S1-010": "B1 B2 B3 B4 B6 B7",
+    "S1-011": "B1 B2 B3 B4 B6 B7",
     "S2-001": "B1 B8",
     "S3-001": "A8 B1 B2 B3 B6",
     "S4-001": "B1 B2 B3 B6 C10",
+    "S4-002": "B1 B2 B3 B4 B6 B7 C10",
+    "S5-001": "B1 B2 B3 B4 B7 C11",
 }
-REDUCED = ("S1-009", "S1-010", "S3-001", "S4-001")
+REDUCED = ("S1-009", "S1-010", "S1-011", "S3-001", "S4-001", "S4-002")
 SOURCES = {
     "S1-009": ("MCKINSEY1934", "Theorem 4", [426, 427]),
     "S1-010": ("LL1932", "18.41", [163]),
+    "S1-011": ("LL1932", "18.4 at ◇p", [163, 497]),
     "S2-001": ("LL1932", "19.13", [167]),
     "S3-001": ("PARRY1939", "19.01", [137, 138]),
     "S4-001": ("LL1932", "C10.1", [497]),
+    "S4-002": ("LL1932", "C10.1", [497]),
+    "S5-001": ("LL1932", "C11", [163, 497, 501]),
 }
 
 
@@ -89,7 +101,7 @@ def check_identity(key, proof):
 def check_dependencies(key, proof):
     schemas = {node.justification.schema_id for node in proof.nodes.values()
                if node.justification.kind == "postulate_instance"}
-    if key in REDUCED:
+    if key in REDUCED or key == "S5-001":
         assert "B5" not in schemas, "primitive B5 shortcut"
     assert schemas == set(DEPENDENCIES[key].split())
     return schemas
@@ -310,6 +322,7 @@ def test_inconsistent_basis(key, frozen):
 
 @pytest.mark.parametrize("key,schema", [
     ("S2-001", "B8"), ("S3-001", "A8"), ("S4-001", "C10"),
+    ("S4-002", "C10"), ("S5-001", "C11"),
 ])
 def test_extension_forbidden_in_s1(key, schema, frozen):
     data = document(key)
@@ -318,7 +331,7 @@ def test_extension_forbidden_in_s1(key, schema, frozen):
     reject(data, frozen, step, "invalid_postulate_instance", "SCHEMA_ADMISSION")
 
 
-@pytest.mark.parametrize("key", ["S3-001", "S4-001"])
+@pytest.mark.parametrize("key", ["S1-011", "S3-001", "S4-001", "S4-002", "S5-001"])
 def test_direct_b8_citation(key, frozen):
     data = document(key)
     env = {"P": Atom("p"), "Q": Atom("q")}
@@ -344,3 +357,51 @@ def test_altered_substitution(key, frozen):
     step = next(k for k, n in data["nodes"].items() if n["justification"]["kind"] == "postulate_instance")
     data["nodes"][step]["justification"]["schema_substitution"]["P"] = Atom("r").to_ast()
     reject(data, frozen, step, "invalid_postulate_instance", "CONCLUSION_MISMATCH")
+
+
+@pytest.mark.parametrize("schema", ["C10", "C12"])
+def test_s5_primary_rejects_alternative_postulates(schema, frozen):
+    data = document("S5-001")
+    p = Atom("p")
+    data["goal"] = instantiate_schema(schema, {"P": p}, frozen).to_ast()
+    data["nodes"] = {data["root"]: {"conclusion": data["goal"], "justification": {
+        "kind": "postulate_instance", "schema_id": schema,
+        "schema_substitution": {"P": p.to_ast()},
+    }}}
+    reject(data, frozen, data["root"], "invalid_postulate_instance", "SCHEMA_ADMISSION")
+
+
+def test_s5_alternative_rejects_c11(frozen):
+    data = document("S5-001")
+    data["basis_id"] = "S5_ALT_B1_B7_C10_C12"
+    step, = [k for k, n in data["nodes"].items() if n["justification"].get("schema_id") == "C11"]
+    reject(data, frozen, step, "invalid_postulate_instance", "SCHEMA_ADMISSION")
+
+
+def test_s5_kernel_accepts_b5_but_corpus_rejects_it(frozen):
+    # S5-001 needs no double negation. Adjoin B5 and project the original goal.
+    key = "S5-001"
+    data = document(key)
+    nodes = data["nodes"]
+    p = Atom("p")
+    goal = parse_formula(TARGETS[key])
+    b5 = instantiate_schema("B5", {"P": p}, frozen)
+    projection = instantiate_schema("B2", {"P": goal, "Q": b5}, frozen)
+    nodes["extra"] = {"conclusion": b5.to_ast(), "justification": {
+        "kind": "postulate_instance", "schema_id": "B5", "schema_substitution": {"P": p.to_ast()},
+    }}
+    nodes["pair"] = {"conclusion": projection.left.to_ast(), "justification": {
+        "kind": "Ad", "parents": [data["root"], "extra"],
+    }}
+    nodes["projection"] = {"conclusion": projection.to_ast(), "justification": {
+        "kind": "postulate_instance", "schema_id": "B2",
+        "schema_substitution": {"P": goal.to_ast(), "Q": b5.to_ast()},
+    }}
+    nodes["result"] = {"conclusion": data["goal"], "justification": {
+        "kind": "Smp", "parents": ["pair", "projection"],
+    }}
+    data["root"] = "result"
+    proof = check_certificate(json.dumps(data).encode(), frozen).certificate
+    check_identity(key, proof)
+    with pytest.raises(AssertionError, match="primitive B5 shortcut"):
+        check_dependencies(key, proof)
