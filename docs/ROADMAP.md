@@ -142,17 +142,20 @@ Independent review and hosted CI for this local candidate remain open.
 
 # M4 — Automatic proof search
 
-Implement a portfolio searcher:
+M4.1 is a local candidate for independent review. The [bounded searcher](SEARCH.md)
+and [benchmark suite](SEARCH_BENCHMARKS.md) cover the following strategies.
 
 - exact theorem lookup;
 - schema-directed matching;
 - bounded forward saturation;
 - goal-directed backward macro search;
 - bidirectional search;
-- best-first ranking;
+- local ranking of templates and middle terms;
 - proof caching.
 
-Search is untrusted.
+Search is untrusted. Global best-first search, completeness, least-system
+analysis and proof minimization remain open. Review M4.1 before choosing
+the M4.2 optimization priorities.
 
 ### Required failure message
 

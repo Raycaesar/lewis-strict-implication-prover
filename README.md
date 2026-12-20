@@ -35,6 +35,16 @@ at `1d9d456`. M3.1 adds [Feys reconstructions](docs/FEYS_RECONSTRUCTION.md)
 and [checked replay across normalized bases](docs/SYSTEM_BRIDGES.md). Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
 native proof examples. The original verifier remains the acceptance boundary.
 
+**M4.1 local search candidate.** See [bounded proof search](docs/SEARCH.md)
+and [benchmarks](docs/SEARCH_BENCHMARKS.md). From the checkout root run
+
+```sh
+export PYTHONPATH="$PWD/src"
+d=$(mktemp -d)
+python -m lewis_prover.search prove --system S1 --goal '(p & (q & r)) strictif r' --output "$d/run"
+python -m lewis_prover verify "$d/run/proof.json"
+```
+
 ## Sole certificate authority
 
 The sole machine-readable certificate contract remains:
