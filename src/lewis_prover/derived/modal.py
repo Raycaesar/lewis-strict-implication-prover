@@ -103,6 +103,7 @@ class Modal(Core):
         c = checked.certificate
         if c.basis_id != source_basis:
             raise TargetError("unexpected replay origin")
+        Policy(require=replace).validate(self.spec)
         refs: dict[str, Ref] = {}
         templates: dict[str, Ref] = {}
         for key in checked.node_order:

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from ..kernel import load_frozen_spec
@@ -69,7 +70,7 @@ def build(s: Modal, name: str, terms: list[Formula], no_b5: bool,
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--list", action="store_true", help="show allowed bases, default first")
     parser.add_argument("name", nargs="?", choices=SIGNATURES)
     parser.add_argument("terms", nargs="*", help="quoted object formulas")
@@ -82,6 +83,8 @@ def main() -> None:
     parser.add_argument("--forbid", action="append", default=[])
     args = parser.parse_args()
     if args.list:
+        if len(sys.argv) != 2:
+            parser.error("--list must be used alone")
         for name, (count, bases) in SIGNATURES.items():
             print(name, *"XYZ"[:count], " / ".join(bases))
         return
