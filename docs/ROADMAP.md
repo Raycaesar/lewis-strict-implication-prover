@@ -115,7 +115,7 @@ The corpus passes in primitive-only mode.
 
 # M3 — Certified derived-rule library
 
-**Candidate awaiting external review.** The [untrusted library](DERIVED.md)
+**Independent local review completed at 1d9d456.** The [untrusted library](DERIVED.md)
 constructs native DAGs and supports explicit replacement experiments.
 Hosted CI remains unverified for this candidate.
 
@@ -133,19 +133,29 @@ Targets include:
 
 ---
 
+# M3.1 — Feys and normalized proof replay
+
+The [Feys reconstruction](FEYS_RECONSTRUCTION.md) supplies A8 and B8
+in S4. [System bridges](SYSTEM_BRIDGES.md) documents the seven directed
+edges, bounded composition and native JSON interface for M4.1.
+Independent review and hosted CI for this local candidate remain open.
+
 # M4 — Automatic proof search
 
-Implement a portfolio searcher:
+M4.1 is a local candidate for independent review. The [bounded searcher](SEARCH.md)
+and [benchmark suite](SEARCH_BENCHMARKS.md) cover the following strategies.
 
 - exact theorem lookup;
 - schema-directed matching;
 - bounded forward saturation;
 - goal-directed backward macro search;
 - bidirectional search;
-- best-first ranking;
+- local ranking of templates and middle terms;
 - proof caching.
 
-Search is untrusted.
+Search is untrusted. Global best-first search, completeness, least-system
+analysis and proof minimization remain open. Review M4.1 before choosing
+the M4.2 optimization priorities.
 
 ### Required failure message
 
@@ -159,7 +169,7 @@ until a decision procedure is separately certified.
 
 # M5 — System bridges and least-system analysis
 
-Build checked theorem-inclusion infrastructure.
+M3.1 supplies checked forward replay for the following inclusion targets.
 
 Targets:
 

@@ -30,9 +30,20 @@ links the C10, C11 and C12 instances to their checked proofs and primitive
 dependencies. The M2 tree passed independent local review. Hosted CI for
 M2 and M3 needs separate confirmation at each exact commit.
 
-The [M3 derived library](docs/DERIVED.md) is a candidate awaiting external
-review. Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
+The [M3 derived library](docs/DERIVED.md) passed independent local review
+at `1d9d456`. M3.1 adds [Feys reconstructions](docs/FEYS_RECONSTRUCTION.md)
+and [checked replay across normalized bases](docs/SYSTEM_BRIDGES.md). Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
 native proof examples. The original verifier remains the acceptance boundary.
+
+**M4.1 local search candidate.** See [bounded proof search](docs/SEARCH.md)
+and [benchmarks](docs/SEARCH_BENCHMARKS.md). From the checkout root run
+
+```sh
+export PYTHONPATH="$PWD/src"
+d=$(mktemp -d)
+python -m lewis_prover.search prove --system S1 --goal '(p & (q & r)) strictif r' --output "$d/run"
+python -m lewis_prover verify "$d/run/proof.json"
+```
 
 ## Sole certificate authority
 

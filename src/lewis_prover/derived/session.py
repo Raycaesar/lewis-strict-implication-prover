@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import dataclass
 import json
+from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping
 
@@ -42,7 +43,20 @@ class Policy:
     require: frozenset[str] = frozenset()
     forbid: frozenset[str] = frozenset()
 
-    def check(self, actual: frozenset[str]) -> None:
+    def validate(self, spec: k.FrozenSpec) -> None:
+        known = k.validate_frozen_spec(spec).schemas["schemas"]
+        for name in self.require | self.forbid:
+            if type(name) is not str or name not in known:
+                raise PolicyError(f"unknown schema ID {name!r}")
+        overlap = self.require & self.forbid
+        if overlap:
+            raise PolicyError(f"both required and forbidden: {sorted(overlap)}")
+
+    def check(self, actual: frozenset[str], spec: k.FrozenSpec | None = None) -> None:
+        if spec is None:
+            spec = k.load_frozen_spec(Path(__file__).resolve().parents[3])
+        self.validate(spec)
+        Policy(require=actual).validate(spec)
         missing, banned = self.require - actual, self.forbid & actual
         if missing or banned:
             raise PolicyError(f"missing {sorted(missing)}, forbidden {sorted(banned)}")
@@ -148,7 +162,7 @@ class Session:
                 or (proof_id is not None and proof_id != c.proof_id)):
             raise TargetError("unexpected source basis, goal or proof ID")
         actual = dependencies(c)
-        policy.check(actual)
+        policy.check(actual, self.spec)
         if actual - set(self.basis.schemas):
             raise PolicyError(f"excluded primitives {sorted(actual - set(self.basis.schemas))}")
         refs = {}
@@ -191,6 +205,6 @@ class Session:
         if (c.system, c.basis_id) != identity or c.goal != goal or c.proof_id != proof_id:
             raise TargetError("serialized target mismatch")
         actual = dependencies(c)
-        policy.check(actual)
+        policy.check(actual, self.spec)
         counts = Counter(n.justification.kind for n in c.nodes.values())
         return Result(raw, checked, actual, MappingProxyType(counts), MappingProxyType(ids))

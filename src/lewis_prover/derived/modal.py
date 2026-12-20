@@ -8,12 +8,12 @@ from typing import Mapping
 from ..kernel import FrozenSpec, PostulateInstance, check_certificate, instantiate_schema
 from ..syntax import Atom, EquivS, Formula, Neg, Poss, StrictImp
 from .core import Core
+from .feys import Feys, necessary, S4
 from .session import Policy, PolicyError, Ref, Result, TargetError
 
 S1 = "S1_B1_B7"
 S2 = "S2_B1_B8"
 S3 = "S3_B1_B7_A8"
-S4 = "S4_B1_B7_C10"
 PRIMARY = "S5_PRIMARY_B1_B7_C11"
 ALT = "S5_ALT_B1_B7_C10_C12"
 
@@ -21,10 +21,6 @@ p, q = Atom("p"), Atom("q")
 REDUCED = frozenset({"B1", "B2", "B3", "B4", "B6", "B7"})
 FULL = REDUCED | {"B5"}
 AUX = frozenset({"B1", "B2", "B3", "B6"})
-
-
-def necessary(x: Formula) -> Neg:
-    return Neg(Poss(Neg(x)))
 
 
 @dataclass(frozen=True)
@@ -38,6 +34,9 @@ class Modal(Core):
     def __init__(self, spec: FrozenSpec, system: str, basis_id: str, corpus_root: Path):
         super().__init__(spec, system, basis_id)
         self.corpus = corpus_root
+
+    def feys(self) -> Feys:
+        return Feys(self, self.corpus)
 
     def _at(self, name: str, basis: str, goal: Formula, deps: frozenset[str], x: Formula) -> Ref:
         return self.sa(self.template(self.corpus, name, basis, goal, deps), p=x)
@@ -79,7 +78,15 @@ class Modal(Core):
         return self.lift(self.postulate("B2", P=x, Q=y))
 
     def bridge(self, schema: str) -> Ref:
-        """Historical closed proof at p (at p,q for B8), checked in its own basis."""
+        """Read a fresh native recovery in its destination basis."""
+        if schema == "A8":
+            if self.basis.basis_id != S4:
+                raise PolicyError(f"no template for A8 in {self.basis.basis_id}")
+            goal = instantiate_schema("A8", dict(P=p, Q=q), self.spec)
+            deps = AUX | {"B4", "C10"}
+            raw = (self.corpus.parent / "derived/A8.json").read_bytes()
+            return self.import_bytes(raw, proof_id="M3", goal=goal,
+                                     policy=Policy(deps, self.basis.schemas - deps))
         if schema == "B8":
             name, basis, deps, env = "S3-001", S3, AUX | {"A8"}, dict(P=p, Q=q)
         elif schema == "C11":
@@ -103,6 +110,7 @@ class Modal(Core):
         c = checked.certificate
         if c.basis_id != source_basis:
             raise TargetError("unexpected replay origin")
+        Policy(require=replace).validate(self.spec)
         refs: dict[str, Ref] = {}
         templates: dict[str, Ref] = {}
         for key in checked.node_order:
@@ -173,3 +181,39 @@ class Modal(Core):
 
     def combined(self, x: Formula) -> Ref:
         return self.transitive(self.collapse(x), self.c11_equivalence(x))
+
+
+# This finite routing table selects proofs only. M1 checks each emitted DAG.
+ROUTES = MappingProxyType({
+    (S1, S2): frozenset(),
+    (S2, S3): frozenset({"B8"}),
+    (S3, S4): frozenset({"A8"}),
+    (S4, PRIMARY): frozenset({"C10"}),
+    (S4, ALT): frozenset(),
+    (PRIMARY, ALT): frozenset({"C11"}),
+    (ALT, PRIMARY): frozenset({"C10", "C12"}),
+})
+
+
+def replay_path(spec: FrozenSpec, corpus: Path, raw: bytes, path: tuple[str, ...],
+                *, policy: Policy = Policy()) -> tuple[Replay, ...]:
+    """Selecting an explicit simple path authorizes its listed recoveries.
+
+    Apply policy to the final delivery. Intermediate proofs have their own bases.
+    """
+    if type(path) is not tuple or not 2 <= len(path) <= len(spec.bases):
+        raise PolicyError("expected a bounded tuple of bases")
+    if len(set(path)) != len(path):
+        raise PolicyError("cyclic replay path")
+    edges = tuple(zip(path, path[1:]))
+    for edge in edges:
+        if edge not in ROUTES:
+            raise PolicyError(f"unsupported replay edge {edge}")
+    runs = []
+    for origin, dest in edges:
+        target = Modal(spec, spec.bases[dest].system_id, dest, corpus)
+        run = target.replay(raw, source_basis=origin, replace=ROUTES[origin, dest],
+                            policy=policy if dest == path[-1] else Policy())
+        runs.append(run)
+        raw = run.result.raw
+    return tuple(runs)

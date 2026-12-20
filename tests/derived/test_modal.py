@@ -159,8 +159,11 @@ def test_one_way(spec):
     transplant(spec, raw("S2-001"), S3, {"B8"})
     transplant(spec, raw("S4-002"), PRIMARY, {"C10"})
     s = session(spec, S4)
+    with pytest.raises(PolicyError, match="missing explicit"):
+        s.replay(raw("S3-001"), source_basis=S3, replace=frozenset())
+    transplant(spec, raw("S3-001"), S4, {"A8"})
     with pytest.raises(PolicyError, match="no template"):
-        s.replay(raw("S3-001"), source_basis=S3, replace=frozenset({"A8"}))
+        session(spec, S2).replay(raw("S3-001"), source_basis=S3, replace=frozenset({"A8"}))
     with pytest.raises(PolicyError, match="missing explicit"):
         session(spec, PRIMARY).replay(raw("S4-002"), source_basis=S4, replace=frozenset())
     with pytest.raises(TargetError):

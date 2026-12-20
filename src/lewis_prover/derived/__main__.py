@@ -2,9 +2,11 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from ..kernel import load_frozen_spec
+from ..kernel import instantiate_schema, load_frozen_spec
+from .feys import material
 from ..syntax import And, EquivS, Formula, Neg, Poss, StrictImp, parse_formula
 from .modal import ALT, PRIMARY, S1, S2, S3, S4, Modal, necessary
 from .session import Policy, Ref
@@ -18,6 +20,9 @@ SIGNATURES = {
     "C10": (1, (PRIMARY, ALT)), "C11": (1, (PRIMARY, ALT)),
     "C12": (1, (PRIMARY, ALT)), "c11-equiv": (1, (PRIMARY, ALT)),
     "combined": (1, (PRIMARY, ALT)),
+    "32.02": (2, (S1,)), "32.12": (3, (S1,)), "33.11": (1, (S1,)),
+    "33.31": (2, (S1,)), "33.4": (3, (S1,)), "G": (2, (S1,)),
+    "A8": (2, (S4,)), "60.43": (2, (S4,)), "B8": (2, (S4,)),
 }
 
 
@@ -25,6 +30,28 @@ def build(s: Modal, name: str, terms: list[Formula], no_b5: bool,
           layers: int) -> tuple[Ref, Formula]:
     x = terms[0]
     reduced = CORPUS if no_b5 else None
+    f = s.feys()
+    if name == "33.11":
+        return f.necessity(x), EquivS(necessary(x), StrictImp(Neg(x), x))
+    if name in ("32.12", "33.4"):
+        x, y, z = terms
+        a = StrictImp(And(x, y), z)
+        if name == "32.12":
+            return f.exportation(x, y, z), EquivS(a, StrictImp(x, material(y, z)))
+        return f.lemma(x, y, z), StrictImp(And(a, necessary(x)), StrictImp(y, z))
+    if name in ("32.02", "33.31", "G", "A8", "60.43", "B8"):
+        x, y = terms
+        a = StrictImp(x, y)
+        if name == "32.02":
+            return f.strict(x, y), EquivS(a, necessary(material(x, y)))
+        if name == "33.31":
+            return f.distribution(x, y), StrictImp(And(a, necessary(x)), necessary(y))
+        if name == "G":
+            return f.g(x, y), StrictImp(And(a, Neg(Poss(y))), Neg(Poss(x)))
+        if name == "60.43":
+            return f.monotone(x, y), StrictImp(a, StrictImp(Poss(x), Poss(y)))
+        root = f.a8(x, y) if name == "A8" else f.b8(x, y)
+        return root, instantiate_schema(name, dict(P=x, Q=y), s.spec)
     if name == "12.5":
         x, y, z = terms
         return s.associate(x, y, z), EquivS(And(And(x, y), z), And(x, And(y, z)))
@@ -69,7 +96,7 @@ def build(s: Modal, name: str, terms: list[Formula], no_b5: bool,
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--list", action="store_true", help="show allowed bases, default first")
     parser.add_argument("name", nargs="?", choices=SIGNATURES)
     parser.add_argument("terms", nargs="*", help="quoted object formulas")
@@ -82,6 +109,8 @@ def main() -> None:
     parser.add_argument("--forbid", action="append", default=[])
     args = parser.parse_args()
     if args.list:
+        if len(sys.argv) != 2:
+            parser.error("--list must be used alone")
         for name, (count, bases) in SIGNATURES.items():
             print(name, *"XYZ"[:count], " / ".join(bases))
         return
