@@ -135,5 +135,233 @@
         "C11"
       ]
     }
+  },
+  {
+    "id": "S5-003",
+    "name": "Equivalence used to recover C10",
+    "formula": "∼◇∼p ≡ₛ ∼◇∼∼◇∼p",
+    "ast": {
+      "op": "equiv_s",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "neg",
+              "arg": {
+                "op": "poss",
+                "arg": {
+                  "op": "neg",
+                  "arg": {
+                    "op": "atom",
+                    "name": "p"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "S5",
+    "basis_id": "S5_PRIMARY_B1_B7_C11",
+    "certificate": "S5-003.json",
+    "node_count": 62,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7",
+      "C11"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        497,
+        498
+      ],
+      "label": "(12)",
+      "note": "Reconstruct the equality chain with the equivalence form of C11 and double negation."
+    },
+    "reconstruction": "modern_native_reconstruction"
+  },
+  {
+    "id": "S5-004",
+    "name": "C10 from C11",
+    "formula": "∼◇∼p ⥽ ∼◇∼∼◇∼p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "atom",
+              "name": "p"
+            }
+          }
+        }
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "neg",
+              "arg": {
+                "op": "poss",
+                "arg": {
+                  "op": "neg",
+                  "arg": {
+                    "op": "atom",
+                    "name": "p"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "S5",
+    "basis_id": "S5_PRIMARY_B1_B7_C11",
+    "certificate": "S5-004.json",
+    "node_count": 65,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7",
+      "C11"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        497,
+        498
+      ],
+      "label": "(12)",
+      "note": "Expand the auxiliary equivalence and project its forward implication with B2 and Smp."
+    },
+    "reconstruction": "modern_native_reconstruction",
+    "bridge": {
+      "id": "C11_DERIVES_C10_C12",
+      "from_basis_id": "S5_ALT_B1_B7_C10_C12",
+      "into_basis_id": "S5_PRIMARY_B1_B7_C11",
+      "expanded_certificate_basis_id": "S5_PRIMARY_B1_B7_C11",
+      "recovered_primitive_schemas": [
+        "C10"
+      ]
+    }
+  },
+  {
+    "id": "S5-005",
+    "name": "C12 from C11",
+    "formula": "p ⥽ ∼◇∼◇p",
+    "ast": {
+      "op": "strict_imp",
+      "left": {
+        "op": "atom",
+        "name": "p"
+      },
+      "right": {
+        "op": "neg",
+        "arg": {
+          "op": "poss",
+          "arg": {
+            "op": "neg",
+            "arg": {
+              "op": "poss",
+              "arg": {
+                "op": "atom",
+                "name": "p"
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "S5",
+    "basis_id": "S5_PRIMARY_B1_B7_C11",
+    "certificate": "S5-005.json",
+    "node_count": 59,
+    "schemas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B6",
+      "B7",
+      "C11"
+    ],
+    "kinds": [
+      "Ad",
+      "Sa",
+      "Sb",
+      "Smp",
+      "definition_conversion",
+      "postulate_instance"
+    ],
+    "provenance": {
+      "status": "attested_derivation",
+      "source": "LL1932",
+      "printed_pages": [
+        497,
+        498
+      ],
+      "label": "(13)",
+      "note": "Combine the B5-free proof of 18.4 with C11 by adjunction, B6 and strict detachment."
+    },
+    "reconstruction": "modern_native_reconstruction",
+    "bridge": {
+      "id": "C11_DERIVES_C10_C12",
+      "from_basis_id": "S5_ALT_B1_B7_C10_C12",
+      "into_basis_id": "S5_PRIMARY_B1_B7_C11",
+      "expanded_certificate_basis_id": "S5_PRIMARY_B1_B7_C11",
+      "recovered_primitive_schemas": [
+        "C12"
+      ]
+    }
   }
 ]

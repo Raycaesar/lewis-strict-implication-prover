@@ -33,6 +33,9 @@ TARGETS = {
     "S4-002": "◇◇p ≡ₛ ◇p",
     "S5-001": "◇p ≡ₛ ∼◇∼◇p",
     "S5-002": "◇p ⥽ ∼◇∼◇p",
+    "S5-003": "∼◇∼p ≡ₛ ∼◇∼∼◇∼p",
+    "S5-004": "∼◇∼p ⥽ ∼◇∼∼◇∼p",
+    "S5-005": "p ⥽ ∼◇∼◇p",
 }
 BASES = {
     "S1": "S1_B1_B7", "S2": "S2_B1_B8", "S3": "S3_B1_B7_A8",
@@ -57,8 +60,14 @@ DEPENDENCIES = {
     "S4-002": "B1 B2 B3 B4 B6 B7 C10",
     "S5-001": "B1 B2 B3 B4 B7 C11",
     "S5-002": "B1 B2 B3 B4 B6 B7 C10 C12",
+    "S5-003": "B1 B2 B3 B4 B6 B7 C11",
+    "S5-004": "B1 B2 B3 B4 B6 B7 C11",
+    "S5-005": "B1 B2 B3 B4 B6 B7 C11",
 }
-REDUCED = ("S1-009", "S1-010", "S1-011", "S3-001", "S4-001", "S4-002", "S5-002")
+REDUCED = (
+    "S1-009", "S1-010", "S1-011", "S3-001", "S4-001", "S4-002",
+    "S5-002", "S5-003", "S5-004", "S5-005",
+)
 SOURCES = {
     "S1-009": ("MCKINSEY1934", "Theorem 4", [426, 427]),
     "S1-010": ("LL1932", "18.41", [163]),
@@ -69,6 +78,9 @@ SOURCES = {
     "S4-002": ("LL1932", "C10.1", [497]),
     "S5-001": ("LL1932", "C11", [163, 497, 501]),
     "S5-002": ("LL1932", "(14)", [492, 497, 498, 501]),
+    "S5-003": ("LL1932", "(12)", [497, 498]),
+    "S5-004": ("LL1932", "(12)", [497, 498]),
+    "S5-005": ("LL1932", "(13)", [497, 498]),
 }
 
 
@@ -340,6 +352,7 @@ def test_inconsistent_basis(key, frozen):
 @pytest.mark.parametrize("key,schema", [
     ("S2-001", "B8"), ("S3-001", "A8"), ("S4-001", "C10"),
     ("S4-002", "C10"), ("S5-001", "C11"),
+    ("S5-003", "C11"), ("S5-004", "C11"), ("S5-005", "C11"),
 ])
 def test_extension_forbidden_in_s1(key, schema, frozen):
     data = document(key)
@@ -378,19 +391,24 @@ def test_altered_substitution(key, frozen):
 
 @pytest.mark.parametrize("schema", ["C10", "C12"])
 def test_s5_primary_rejects_alternative_postulates(schema, frozen):
-    data = document("S5-001")
+    key = {"C10": "S5-004", "C12": "S5-005"}[schema]
+    data = document(key)
     p = Atom("p")
-    data["goal"] = instantiate_schema(schema, {"P": p}, frozen).to_ast()
+    assert data["goal"] == instantiate_schema(schema, {"P": p}, frozen).to_ast()
     data["nodes"] = {data["root"]: {"conclusion": data["goal"], "justification": {
         "kind": "postulate_instance", "schema_id": schema,
         "schema_substitution": {"P": p.to_ast()},
     }}}
     reject(data, frozen, data["root"], "invalid_postulate_instance", "SCHEMA_ADMISSION")
+    data["basis_id"] = S5_ALT
+    proof = check_certificate(json.dumps(data).encode(), frozen).certificate
+    assert proof.goal == parse_formula(TARGETS[key])
 
 
-def test_s5_alternative_rejects_c11(frozen):
-    data = document("S5-001")
-    data["basis_id"] = "S5_ALT_B1_B7_C10_C12"
+@pytest.mark.parametrize("key", ["S5-001", "S5-003", "S5-004", "S5-005"])
+def test_s5_alternative_rejects_c11(key, frozen):
+    data = document(key)
+    data["basis_id"] = S5_ALT
     step, = [k for k, n in data["nodes"].items() if n["justification"].get("schema_id") == "C11"]
     reject(data, frozen, step, "invalid_postulate_instance", "SCHEMA_ADMISSION")
 
@@ -498,3 +516,45 @@ def test_shen_forged_dependencies(catalogue, frozen):
         check_declared_schemas({**catalogue["S5-002"], "schemas": forged}, actual)
     data["schemas"] = forged
     reject(data, frozen, None, "closed_world_field_error", "CertificateFieldError")
+
+
+@pytest.mark.parametrize("key", [k for k in TARGETS if k.startswith("S5-")])
+def test_s5_union_basis_is_invalid(key, frozen):
+    data = document(key)
+    data["basis_id"] = "S5_B1_B7_C10_C11_C12"
+    reject(data, frozen, None, "invalid_basis")
+
+
+@pytest.mark.parametrize("key,schema", [("S5-004", "C10"), ("S5-005", "C12")])
+def test_converse_recovery(key, schema, catalogue, frozen):
+    data = document(key)
+    expected = instantiate_schema(schema, {"P": Atom("p")}, frozen).to_ast()
+    assert data["goal"] == data["nodes"][data["root"]]["conclusion"] == expected
+    assert catalogue[key]["bridge"] == {
+        "id": "C11_DERIVES_C10_C12",
+        "from_basis_id": S5_ALT,
+        "into_basis_id": BASES["S5"],
+        "expanded_certificate_basis_id": data["basis_id"],
+        "recovered_primitive_schemas": [schema],
+    }
+
+
+def test_c10_auxiliary_replacements(catalogue):
+    assert "bridge" not in catalogue["S5-003"]
+    data = document("S5-003")
+    nodes = data["nodes"]
+
+    def replacement(step, direction, path):
+        reason = nodes[step]["justification"]
+        assert reason["kind"] == "Sb" and reason["direction"] == direction
+        assert reason["occurrence_path"] == path
+        return reason["parents"]
+
+    possible, left = replacement(data["root"], "right_to_left", ["right", "arg", "arg", "arg"])
+    same, instance = replacement(left, "right_to_left", ["left"])
+    assert same == possible
+    assert nodes[instance]["conclusion"] == parse_formula("◇∼◇∼p ≡ₛ ∼◇∼◇∼◇∼p").to_ast()
+    assert nodes[possible]["conclusion"] == parse_formula("∼◇∼p ≡ₛ ◇∼◇∼p").to_ast()
+    _, nested = replacement(possible, "right_to_left", ["right"])
+    _, reflexive = replacement(nested, "left_to_right", ["right", "arg"])
+    assert nodes[reflexive]["conclusion"] == parse_formula("∼◇∼p ≡ₛ ∼◇∼p").to_ast()

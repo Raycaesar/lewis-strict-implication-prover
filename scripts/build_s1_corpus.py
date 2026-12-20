@@ -160,15 +160,19 @@ def possibility(c, a7, commute, double):
     return c.convert(reduced, strict, "contract")
 
 
-def reduced_theorems(c):
-    """Use the B5-free A7 construction for the converse of C10.1."""
+def reduced_possibility(c):
+    """Recover 18.4 from A7 without primitive B5."""
     identity, idem, commute, elimination = preliminaries(c)
     introduction = mckinsey(c, identity, commute, elimination)
     double = c.equivalence(introduction, elimination)
     _, actual = actuality(c, idem, commute)
     a7 = historical_a7(c, actual, double)
-    iteration = c.sa(possibility(c, a7, commute, double), p=Poss(Atom("p")))
-    return introduction, a7, iteration
+    return introduction, a7, possibility(c, a7, commute, double)
+
+
+def reduced_theorems(c):
+    introduction, a7, first = reduced_possibility(c)
+    return introduction, a7, c.sa(first, p=Poss(Atom("p")))
 
 
 def theorems(c):

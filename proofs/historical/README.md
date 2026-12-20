@@ -1,9 +1,14 @@
 # Historical theorem corpus
 
-The seventeen certificates are independent native proofs. Each catalogue
+The 20 independent native certificates have 19 distinct goal ASTs.
+S1-007 and S1-010 both prove A7. S1 has 11 certificates, S2 and S3
+have one each, S4 has two and S5 has five. Local validation passed.
+Independent acceptance and hosted CI for this candidate are pending.
+
+Each catalogue
 records a proof's declared system, basis, goal AST, actual schema and rule
-dependencies, and provenance. Paths are relative to the catalogue. The system
-identifies the basis used for verification. In particular, S3-001 proves
+dependencies, and provenance. Paths are relative to the catalogue. Each proof
+selects one basis, including in S5 where two are available. In particular, S3-001 proves
 the S2 postulate B8 in S3. No least-system or schema independence result
 follows from these dependency lists.
 
@@ -71,6 +76,34 @@ This proof uses neither C10 nor C12 and establishes no bridge between bases.
 alternative S5 basis. The [historical comparison](s5/SHEN.md) maps
 Appendix II, p. 498 (14) to the expanded proof and explains the credit
 on p. 492, footnote 1.
+
+## S5 recoveries
+
+Lewis and Langford, Appendix II, p. 497 gives C10, C11 and C12.
+The paragraph introducing (12)–(14) on p. 498 assumes A1–A8 or B1–B9.
+Page 501 lists both S5 presentations over B1–B7. The [catalogue](s5/catalogue.json)
+records each recovery separately. “From” names the basis that admits the
+primitive. “Into” names the basis that checks the expanded proof at p.
+
+| Instance | Argument on p. 498 | From | Into | Certificate | Primitive dependencies |
+| --- | --- | --- | --- | --- | --- |
+| C10 | (12) | `S5_ALT_B1_B7_C10_C12` | `S5_PRIMARY_B1_B7_C11` | [S5-004](s5/S5-004.json) | B1, B2, B3, B4, B6, B7, C11 |
+| C11 | (14) | `S5_PRIMARY_B1_B7_C11` | `S5_ALT_B1_B7_C10_C12` | [S5-002](s5/S5-002.json) | B1, B2, B3, B4, B6, B7, C10, C12 |
+| C12 | (13) | `S5_ALT_B1_B7_C10_C12` | `S5_PRIMARY_B1_B7_C11` | [S5-005](s5/S5-005.json) | B1, B2, B3, B4, B6, B7, C11 |
+
+**Item (12).** The auxiliary [S5-003](s5/S5-003.json) proves
+∼◇∼p ≡ₛ ∼◇∼∼◇∼p on `S5_PRIMARY_B1_B7_C11` using B1, B2, B3, B4,
+B6, B7 and C11. Write Z for ∼◇∼p here. [Lines 55–59](s5/S5-003.txt)
+derive Z ≡ₛ Z, apply the equivalence form of C11 at ∼p and eliminate
+double negation using McKinsey’s proof. This gives Z ≡ₛ ◇Z.
+Lines 60–62 apply C11 in equivalence form at Z and replace ◇Z twice,
+once on each side. [S5-004](s5/S5-004.txt) expands the resulting
+equivalence and uses B2 and Smp to obtain ∼◇∼p ⥽ ∼◇∼∼◇∼p.
+
+**Item (13).** [S5-005](s5/S5-005.txt) derives 18.4 without primitive
+B5. Lines 55–59 combine p ⥽ ◇p and C11 by Ad, B6 and Smp to obtain
+p ⥽ ∼◇∼◇p. Each certificate contains all its own premises. These
+instances do not implement a general proof translator.
 
 ## Reproduction
 

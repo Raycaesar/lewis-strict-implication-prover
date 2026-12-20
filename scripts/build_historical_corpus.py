@@ -8,14 +8,14 @@ from lewis_prover.syntax import And, Atom, Neg, Poss
 
 from scripts.build_s1_corpus import (
     ROOT, Construction, actuality, build as build_s1, commutativity, export,
-    mckinsey, preliminaries, reduced_theorems, serialize,
+    mckinsey, preliminaries, reduced_possibility, reduced_theorems, serialize,
 )
 
 
 def double_negation(c):
     identity, _, commute, elimination = preliminaries(c)
     introduction = mckinsey(c, identity, commute, elimination)
-    return commute, c.equivalence(introduction, elimination)
+    return identity, commute, c.equivalence(introduction, elimination)
 
 
 def contrapose_negatives(c, source, commute, double):
@@ -40,13 +40,13 @@ def parry(c):
     projection = c.postulate("B2", P=p, Q=q)
     axiom = c.postulate("A8", P=And(p, q), Q=p)
     negatives = c.add(axiom.right, "Smp", projection, axiom)
-    commute, double = double_negation(c)
+    _, commute, double = double_negation(c)
     return contrapose_negatives(c, negatives, commute, double)
 
 
 def becker(c):
     p = Atom("p")
-    commute, double = double_negation(c)
+    _, commute, double = double_negation(c)
     instance = c.postulate("C10", P=Neg(p))
     left = c.sb(double, instance, "left", "arg", "arg", reverse=True)
     inner = c.sb(double, left, "right", "arg", "arg", "arg", "arg", "arg", reverse=True)
@@ -73,6 +73,34 @@ def shen(c):
     equivalence = becker_equivalence(c)
     instance = c.postulate("C12", P=Poss(Atom("p")))
     return c.sb(equivalence, instance, "right", "arg", "arg", "arg")
+
+
+def c10_equivalence(c):
+    """Appendix II (12). Replace one occurrence at a time in the C11 equivalence."""
+    p = Atom("p")
+    z = Neg(Poss(Neg(p)))
+    identity, _, double = double_negation(c)
+    reflexive = c.sa(c.equivalence(identity, identity), p=z)
+    equiv = c11_equivalence(c)
+    nested = c.sb(c.sa(equiv, p=Neg(p)), reflexive, "right", "arg")
+    possible = c.sb(c.sa(double, p=Poss(z)), nested, "right", reverse=True)
+    left = c.sb(possible, c.sa(equiv, p=z), "left", reverse=True)
+    return c.sb(possible, left, "right", "arg", "arg", "arg", reverse=True)
+
+
+def recover_c10(c):
+    pair = c.convert(c10_equivalence(c), "DEF_EQUIV_S", "expand")
+    projection = c.postulate("B2", P=pair.left, Q=pair.right)
+    return c.add(pair.left, "Smp", pair, projection)
+
+
+def recover_c12(c):
+    """Appendix II (13). Compose 18.4 and C11 using B6."""
+    p = Atom("p")
+    _, _, first = reduced_possibility(c)
+    second = c.postulate("C11", P=p)
+    chain = c.postulate("B6", P=p, Q=Poss(p), R=second.right)
+    return c.add(chain.right, "Smp", c.ad(first, second), chain)
 
 
 def build(output):
@@ -105,17 +133,30 @@ def build(output):
             "note": "Page 492, footnote 1 credits Y. T. Shen (Shen Yuting) with (14) on p. 498. "
                     "This reconstruction expands C10.1 and applies it to C12 at ◇p.",
         }),
+        ("S5-003", "S5_PRIMARY_B1_B7_C11", c10_equivalence, "Equivalence used to recover C10", {
+            "source": "LL1932", "printed_pages": [497, 498], "label": "(12)",
+            "note": "Reconstruct the equality chain with the equivalence form of C11 and double negation.",
+        }),
+        ("S5-004", "S5_PRIMARY_B1_B7_C11", recover_c10, "C10 from C11", {
+            "source": "LL1932", "printed_pages": [497, 498], "label": "(12)",
+            "note": "Expand the auxiliary equivalence and project its forward implication with B2 and Smp.",
+        }),
+        ("S5-005", "S5_PRIMARY_B1_B7_C11", recover_c12, "C12 from C11", {
+            "source": "LL1932", "printed_pages": [497, 498], "label": "(13)",
+            "note": "Combine the B5-free proof of 18.4 with C11 by adjunction, B6 and strict detachment.",
+        }),
     ]:
         c = Construction(spec, basis)
         directory = output / c.basis.system_id.lower()
         entry = export(directory, c, key, name, recipe(c), {"status": "attested_derivation", **provenance})
-        if key == "S5-002":
+        recovered = {"S5-002": "C11", "S5-004": "C10", "S5-005": "C12"}.get(key)
+        if recovered:
             obligations = spec.systems["systems"]["S5"]["bridge_obligations"]
-            bridge, = [item for item in obligations if item["id"] == "C10_C12_DERIVE_C11"]
+            bridge, = [item for item in obligations if recovered in item["recovered_primitive_schemas"]]
             entry["bridge"] = {field: bridge[field] for field in (
                 "id", "from_basis_id", "into_basis_id", "expanded_certificate_basis_id",
-                "recovered_primitive_schemas",
             )}
+            entry["bridge"]["recovered_primitive_schemas"] = [recovered]
         catalogues.setdefault(directory, []).append(entry)
     for directory, entries in catalogues.items():
         (directory / "catalogue.json").write_bytes(serialize(entries))

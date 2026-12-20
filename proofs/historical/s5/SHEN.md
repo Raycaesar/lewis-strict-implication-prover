@@ -44,4 +44,5 @@ For `C10_C12_DERIVE_C11` in [systems.yaml](../../../spec/systems.yaml),
 a proof using C11 starts in `S5_PRIMARY_B1_B7_C11`. The replacement for
 that primitive must check in `S5_ALT_B1_B7_C10_C12`. Only the latter
 basis appears in S5-002. The catalogue records both endpoints. This
-certificate recovers C11 at p and leaves the reverse direction open.
+certificate recovers C11 at p. Separate [primary-basis proofs](../#s5-recoveries)
+recover C10 and C12 at p.

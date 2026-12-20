@@ -70,7 +70,11 @@ Hand-written certificates can be checked, and malformed variants are reliably re
 
 # M2 — Historical regression corpus
 
-**In progress.** [M2.1](../proofs/historical/s1/) covers eight S1 goals on
+**Candidate ready for independent review.** Local validation passed for
+20 certificates and 19 distinct goal ASTs. Independent acceptance and
+hosted CI for this candidate are pending.
+
+[M2.1](../proofs/historical/s1/) covers eight S1 goals on
 `S1_B1_B7`, including A7 (S1-007). Tests exercise all six certificate kinds
 and reject individual mutations of every conclusion.
 
@@ -82,8 +86,14 @@ implication form of C10.1 in S4.
 converse of C10.1 in S1, its equivalence form in S4 and the equivalence
 form of C11 on the primary S5 basis. The
 [Shen reconstruction](../proofs/historical/s5/SHEN.md) recovers C11
-from C10 and C12 in the alternative S5 basis. The reverse direction
-remains open.
+from C10 and C12 in the alternative S5 basis. In the primary basis,
+S5-003 proves the auxiliary equivalence for S5-004, which recovers C10.
+S5-005 recovers C12. The [S5 table](../proofs/historical/#s5-recoveries)
+records the instances at p, their sources and actual dependencies.
+
+These certificates cover individual instances. General proof translation,
+the full A-series comparison, S3 inclusion in S4, least-system analysis
+and automatic search remain outside this milestone.
 
 ### Initial targets
 
