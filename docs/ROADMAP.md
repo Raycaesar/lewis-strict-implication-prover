@@ -70,9 +70,9 @@ Hand-written certificates can be checked, and malformed variants are reliably re
 
 # M2 — Historical regression corpus
 
-**Candidate ready for independent review.** Local validation passed for
-20 certificates and 19 distinct goal ASTs. Independent acceptance and
-hosted CI for this candidate are pending.
+**Independent local tree review passed.** The M2 candidate at
+`58431119e79cfa01d662397a8d1afce9981d8138` has 20 certificates and
+19 distinct goal ASTs. Verify hosted CI separately by exact commit.
 
 [M2.1](../proofs/historical/s1/) covers eight S1 goals on
 `S1_B1_B7`, including A7 (S1-007). Tests exercise all six certificate kinds
@@ -114,6 +114,10 @@ The corpus passes in primitive-only mode.
 ---
 
 # M3 — Certified derived-rule library
+
+**Candidate awaiting external review.** The [untrusted library](DERIVED.md)
+constructs native DAGs and supports explicit replacement experiments.
+Hosted CI remains unverified for this candidate.
 
 Import and reconstruct useful proof patterns from Feys, Parry, McKinsey, L&L, and later literature.
 

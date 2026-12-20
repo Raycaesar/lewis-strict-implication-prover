@@ -27,8 +27,12 @@ The [M2 candidate](docs/ROADMAP.md#m2--historical-regression-corpus) has
 20 standalone certificates for 19 distinct goal ASTs across S1–S5.
 Two proofs establish A7. The [S5 recovery table](proofs/historical/#s5-recoveries)
 links the C10, C11 and C12 instances to their checked proofs and primitive
-dependencies. Local validation passed. Independent acceptance and hosted CI
-for this candidate are pending.
+dependencies. The M2 tree passed independent local review. Hosted CI for
+M2 and M3 needs separate confirmation at each exact commit.
+
+The [M3 derived library](docs/DERIVED.md) is a candidate awaiting external
+review. Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
+native proof examples. The original verifier remains the acceptance boundary.
 
 ## Sole certificate authority
 
