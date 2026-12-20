@@ -6,7 +6,8 @@ The M0.6 foundational specification is frozen. The M1 trusted kernel is
 independently certified at commit `775c8ed2b78f7d1dfde8da19dc7da0dbd68a0d39`.
 See [the roadmap](docs/ROADMAP.md#m1--tiny-trusted-kernel) for the certified tree
 and hosted CI run. The M2 tree passed independent local review.
-M3 is a candidate awaiting external review. Check hosted CI separately
+M3 at 1d9d456 passed independent local review. M3.1 adds native S4 recovery
+and bounded replay. See docs/SYSTEM_BRIDGES.md for the M4.1 handoff. Check hosted CI separately
 for each exact commit. Keep derived construction outside the kernel.
 Preserve the frozen M0 logical and certificate contract.
 

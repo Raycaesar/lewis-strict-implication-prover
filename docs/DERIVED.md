@@ -1,6 +1,7 @@
 # Native derived proofs
 
-M3 is a candidate awaiting external review.
+M3.1 extends the reviewed M3 library with [Feys proofs](FEYS_RECONSTRUCTION.md)
+and [normalized system replay](SYSTEM_BRIDGES.md).
 Run from the repository root with Python 3.12 and the project dependencies.
 
 ```sh
@@ -176,8 +177,8 @@ over B1–B7. The p. 492 footnote 1 credits Y. T. Shen only for the proof
 of (14) on p. 498. See [Shen comparison](../proofs/historical/s5/SHEN.md).
 Parry (1939), pp. 137–138, gives the reduced list including 30.1 and
 cites 11.2, 30.1 and 12.44 for 19.01. McKinsey supplies 11.5.
-A precise Feys formula and page remain unverified. No Feys attribution
-is used here.
+Feys 51.12 on printed p. 81 matches A8. Compare 50.01 on p. 79
+and 60.43 on p. 93 for the positive strict form.
 
 ## Why the two S5 bases prove the same formulas
 
@@ -203,6 +204,6 @@ five S5 files in both directions. The replay API only uses explicitly
 permitted replacements with fixed destination templates (also B8 via
 S3-001 and C10 for S4 proofs into P). It rechecks input bytes on every
 call and shares template roots within a single replay. Missing bridges
-signal a tool limitation. No general inclusion graph, S3-to-S4 proof,
-full A-series comparison, least-system inference, automated search or
-formal verification of this metatheorem is claimed.
+signal a tool limitation. M3.1 adds the S4 proof of A8 and bounded
+paths. The full A-series comparison, least-system inference, automated
+search and formal verification of this metatheorem remain open.
