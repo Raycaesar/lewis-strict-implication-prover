@@ -8,12 +8,12 @@ from typing import Mapping
 from ..kernel import FrozenSpec, PostulateInstance, check_certificate, instantiate_schema
 from ..syntax import Atom, EquivS, Formula, Neg, Poss, StrictImp
 from .core import Core
+from .feys import Feys, necessary, S4
 from .session import Policy, PolicyError, Ref, Result, TargetError
 
 S1 = "S1_B1_B7"
 S2 = "S2_B1_B8"
 S3 = "S3_B1_B7_A8"
-S4 = "S4_B1_B7_C10"
 PRIMARY = "S5_PRIMARY_B1_B7_C11"
 ALT = "S5_ALT_B1_B7_C10_C12"
 
@@ -21,10 +21,6 @@ p, q = Atom("p"), Atom("q")
 REDUCED = frozenset({"B1", "B2", "B3", "B4", "B6", "B7"})
 FULL = REDUCED | {"B5"}
 AUX = frozenset({"B1", "B2", "B3", "B6"})
-
-
-def necessary(x: Formula) -> Neg:
-    return Neg(Poss(Neg(x)))
 
 
 @dataclass(frozen=True)
@@ -38,6 +34,9 @@ class Modal(Core):
     def __init__(self, spec: FrozenSpec, system: str, basis_id: str, corpus_root: Path):
         super().__init__(spec, system, basis_id)
         self.corpus = corpus_root
+
+    def feys(self) -> Feys:
+        return Feys(self, self.corpus)
 
     def _at(self, name: str, basis: str, goal: Formula, deps: frozenset[str], x: Formula) -> Ref:
         return self.sa(self.template(self.corpus, name, basis, goal, deps), p=x)
