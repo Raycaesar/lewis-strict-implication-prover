@@ -45,7 +45,7 @@ class Run:
         self.outgoing, self.incoming, self.head = (defaultdict(list) for _ in range(3))
         self.active, self.seeded, self.visited = set(), set(), set()
         self.queue = deque()
-        self.wanted = {}
+        self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
         self.library = Library(session)
@@ -146,6 +146,8 @@ class Run:
                 except SchemaMatchError:
                     continue
                 self.offer(goal, "schema", lambda: s.postulate(name, **values), detail=name)
+        if goal != self.goal and self.facts[goal] and not self.policy.require:
+            return
         for _, _, _, _, e, env in sorted(options):
             def build():
                 h = self.library.root(e)
@@ -164,10 +166,11 @@ class Run:
         if goal in self.active:
             self.event("cycle", goal=show(goal))
             return False
-        self.wanted[goal] = None
+        self.wanted.add(goal)
         self.demand[type(goal)][goal] = None
         if goal not in self.seeded:
             self.charge("expanded_states", "max_states")
+            self.info["explored_depth"] = max(level, self.info["explored_depth"])
             self.seed(goal)
         else:
             self.info["cache_hits"] += 1
@@ -243,10 +246,11 @@ class Run:
         existing = [f.goal.right for f in self.outgoing[x]]
         existing += [f.goal.left for f in self.incoming[z]]
         candidates = dict.fromkeys([*existing, *middles(x, z)])
+        target_parts = {part for _, part in occurrences(z)}
         for y in sorted(candidates, key=lambda t: (
                 -bool(self.facts.get(I(x, t))) - bool(self.facts.get(I(t, z))),
                 not (isinstance(x, Poss) and x.arg == t),
-                z not in (part for _, part in occurrences(t)), size(t))):
+                -sum(part in target_parts for _, part in occurrences(t)), size(t))):
             if y in (x, z):
                 continue
             left, right = I(x, y), I(y, z)
@@ -330,6 +334,21 @@ class Run:
             for eq in (E(g.left, g.right), E(g.right, g.left)):
                 self.enter(eq, 2)
         self.saturate()
+        # A second wave tries small local changes to the target. Both the
+        # changed theorem and the rewrite evidence must be established facts.
+        for before, _, _, path in conversions(g, self.s.spec):
+            if not path:
+                self.enter(before, 2)
+        for path, node in occurrences(g):
+            for other in reductions(node):
+                if size(other) >= size(node):
+                    continue
+                before = k.replace_occurrence(g, path, other, self.s.spec)
+                self.enter(before, 2)
+                if self.facts.get(before):
+                    self.enter(E(other, node), 2)
+                    self.enter(E(node, other), 2)
+        self.saturate()
 
     def saturate(self):
         """Only join indexed facts that land in the current demand set."""
@@ -347,6 +366,9 @@ class Run:
                 for h in tuple(self.incoming[a.left]):
                     if I(h.goal.left, a.right) in self.wanted:
                         self.join(h, f, "forward-chain")
+                for h in tuple(self.outgoing[a.right]):
+                    if I(a.left, h.goal.right) in self.wanted:
+                        self.join(f, h, "forward-chain")
             for h in tuple(self.outgoing[a]):
                 if h.goal.right in self.wanted:
                     self.offer(h.goal.right, "forward-Smp", lambda: s.smp(f.ref, h.ref), f, h)
