@@ -163,3 +163,20 @@ def test_nonshortest_replay(engine):
     assert other.summary["plan"][-1]["detail"]["path"] == (S4, PRIMARY, ALT)
     assert {"C10", "C12"} <= other.proof.dependencies
     assert "C11" not in other.proof.dependencies
+
+
+@pytest.mark.parametrize("left,right", [(2, 2), (3, 4), (4, 4)])
+def test_repeated_conjunctions(engine, left, right):
+    from lewis_prover.syntax import And, EquivS
+
+    def copies(term, layers):
+        for _ in range(layers):
+            term = And(term, term)
+        return term
+
+    g = EquivS(copies(parse_formula("u | v"), left), copies(parse_formula("v | u"), right))
+    result = engine.prove(g, "S1", config=SearchConfig(direct=False, exact=False),
+                          policy=Policy(forbid={"B5"}))
+    assert result.result == PROVED
+    assert result.summary["factored_endpoints"] == 2
+    assert check_certificate(result.proof.raw, engine.spec).certificate.goal == g

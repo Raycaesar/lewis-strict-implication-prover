@@ -169,7 +169,77 @@ class Planner:
         self.failed.add(key)
         return None
 
+    @staticmethod
+    def duplicates(term):
+        """Collect exact idempotent layers, outermost first."""
+        layers = []
+        while isinstance(term, And) and term.left == term.right:
+            layers.append(term)
+            term = term.left
+        return term, layers
+
+    def expand_copies(self, leaf, layers, level):
+        # Prove E(leaf, tree) as a chain of checked idempotence instances.
+        r = self.run
+        context = None
+        for layer in reversed(layers):
+            proofs = r.solve(E(layer.left, layer), level, True)
+            if not proofs:
+                return
+            if context is None:
+                context = proofs[0]
+            else:
+                context = self.apply(proofs[0], context, ("right",), False)
+                if not context:
+                    return
+        return context
+
+    def repeated(self, goal, level):
+        r = self.run
+        x, left = self.duplicates(goal.left)
+        y, right = self.duplicates(goal.right)
+        if not left or not right or max(len(left), len(right)) < 2:
+            return
+        if max(len(left), len(right)) >= r.cfg.max_depth:
+            return
+        r.charge("generated_candidates", "max_candidates")
+        # Replace both endpoints of one small proof instead of replaying
+        # its edits independently at every copy. No multi-position Sb.
+        core = E(x, y)
+        if not r.enter(core, level + 1):
+            return
+        if not r.facts[core]:
+            edits = self.compare(x, y, ("right",), level + 1)
+            if edits is None:
+                return
+            self.replay(core, level + 1, edits)
+        if not r.facts[core]:
+            return
+        context = r.facts[core][0]
+        for field, leaf, layers in (("left", x, left), ("right", y, right)):
+            proof = self.expand_copies(leaf, layers, level + 1)
+            if not proof:
+                return
+            r.count("factored_endpoints")
+            context = self.apply(proof, context, (field,), False)
+            if not context:
+                return
+        return context
+
+    def apply(self, h, context, path, rev):
+        r = self.run
+        before = context.goal
+        new = h.goal.left if rev else h.goal.right
+        after = k.replace_occurrence(before, path, new, r.s.spec)
+        r.offer(after, "structural-Sb",
+                lambda: r.s.sb(h.ref, context.ref, *path, reverse=rev), h, context,
+                detail=dict(path=path, reverse=rev, before=show(before), equivalence=show(h.goal)))
+        if r.facts.get(after):
+            return r.facts[after][0]
+
     def prove(self, goal, level):
+        if isinstance(goal, E) and self.repeated(goal, level):
+            return
         edits = self.compare(goal.left, goal.right, ("right",), level, isinstance(goal, E))
         if edits:
             self.replay(goal, level, edits)
@@ -189,19 +259,16 @@ class Planner:
         for edit in edits:
             r.time_check()
             before, path = context.goal, edit.path
-            if isinstance(edit, Conversion):
-                kind, direction = edit.kind, edit.direction
-                after = k.convert_definition(before, kind, direction, path, s.spec)
-                r.offer(after, "structural-definition",
-                        lambda: s.convert(context.ref, kind, direction, *path), context,
-                        detail=dict(path=path, definition=kind, direction=direction, before=show(before)))
-            else:
-                h, rev = edit.fact, edit.reverse
-                new = h.goal.left if rev else h.goal.right
-                after = k.replace_occurrence(before, path, new, s.spec)
-                r.offer(after, "structural-Sb",
-                        lambda: s.sb(h.ref, context.ref, *path, reverse=rev), h, context,
-                        detail=dict(path=path, reverse=rev, before=show(before), equivalence=show(h.goal)))
+            if isinstance(edit, Replacement):
+                context = self.apply(edit.fact, context, path, edit.reverse)
+                if not context:
+                    return
+                continue
+            kind, direction = edit.kind, edit.direction
+            after = k.convert_definition(before, kind, direction, path, s.spec)
+            r.offer(after, "structural-definition",
+                    lambda: s.convert(context.ref, kind, direction, *path), context,
+                    detail=dict(path=path, definition=kind, direction=direction, before=show(before)))
             if not r.facts.get(after):
                 return
             context = r.facts[after][0]

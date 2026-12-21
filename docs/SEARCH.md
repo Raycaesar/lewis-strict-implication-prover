@@ -240,3 +240,11 @@ For example, an S4 proof using C10 can travel through primary S5 before
 entering alternative S5. The second replay replaces C11 and can introduce
 C12 alongside C10. Only the final reachable dependencies satisfy a policy.
 Each attempted replay is subject to the ordinary candidate checks.
+
+When both endpoints contain repeated identical conjunction children and
+at least one has several such layers, the planner can first prove the
+equivalence of their innermost terms. It builds each expansion separately
+from checked idempotence instances, joining layers by right-side Sb, then
+rewrites the two endpoints one at a time. This works even for unequal
+numbers of copies. It requires exact surface equality at each duplicated
+pair. No contraction of a conjunction is implicit.
