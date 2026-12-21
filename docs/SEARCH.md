@@ -1,6 +1,6 @@
 # Bounded automatic proof search
 
-M4.2 accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
+M4.3A accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
 It uses the surface parser and returns standalone certificates checked by
 the unchanged M1 kernel. Use a checkout with the project dependencies.
 
@@ -248,3 +248,106 @@ from checked idempotence instances, joining layers by right-side Sb, then
 rewrites the two endpoints one at a time. This works even for unequal
 numbers of copies. It requires exact surface equality at each duplicated
 pair. No contraction of a conjunction is implicit.
+
+## Factor reasoning in M4.3A
+
+The [algebraic planner](../src/lewis_prover/search/algebraic.py) works
+inside backward search. Direct schemas and templates, forward joins and
+the existing basis and policy checks keep their roles. For short products
+the searcher tries structural equivalence or ordinary arrow chains first.
+For more than four homogeneous factors on either side, or an arrow into
+a disjunction, it tries factor reasoning first. Structural descent can
+also request an admitted algebraic equivalence for a disagreement inside
+a context. Every successful construction enters the normal fact queue.
+There is no recursive call from normalization back into search.
+
+### Proposals and evidence
+
+A homogeneous tree contributes one occurrence per leaf. Any different
+constructor ends descent. The planner counts exact surface factors and
+proposes a right-associated product of the distinct factors in sorted
+surface-print order. A projection instead puts the requested factors
+first in order of first occurrence, then sorts the remaining factors.
+These choices make both endpoints agree on an intermediate tree.
+Comparing supports selects a plan. Only replay supplies evidence.
+
+To expose a factor, follow an occurrence from the root. Swap siblings
+when the occurrence lies on the right. On the way back, rotate
+`((x & y) & z)` to `(x & (y & z))` to keep the factor on the left.
+Extract two copies to remove a duplicate, rotate in reverse to group
+them if necessary, and contract by the equivalence made from B3 and B2
+with Ad and DEF_EQUIV_S. Each contraction reduces the number of leaves.
+Each completed factor leaves a strictly smaller tail. The traversal uses
+explicit stacks. It can generate quadratically many edits and rescan
+subtrees for membership, without enumerating permutations.
+
+Replay the source path and then the inverse target path. Identical final
+edits cancel. A first forward root law can start the proof directly.
+Otherwise use reflexivity for a conjunction equivalence. For an arrow
+with equal supports, rewrite the consequent of identity. For a proper
+subset, take B2 from the desired product paired with the residual
+product, and rewrite its antecedent. Every exchange, rotation and
+duplicate change uses a proved equivalence at one exact occurrence.
+For example, the planner cannot use an arrow as the law in Sb.
+
+For disjunction, set D(t) to `~t` at opaque leaves and replace each
+disjunction branch by conjunction of the two child images. The plan
+changes X to `~D(X)`. A singleton needs double negation. At a branch,
+transform disjunctive children first, expand DEF_OR, then remove the
+resulting double negations on those children by reverse Sb. Reverse the
+edits to return to surface syntax. In an equivalence, perform conjunction
+rearrangement under the outer negation. In an arrow from Y to X, first
+prove the arrow from D(X) to D(Y). Specialize the existing contraposition
+construction to that proved arrow. Expand DEF_STRICT_IMP, commute the
+conjunction at arg.arg, insert double negation at arg.arg.right and
+contract. This gives the arrow from `~D(Y)` to `~D(X)`. Undo the endpoint
+plans separately. No modal lifting principle enters this construction.
+
+### Worked S1 examples
+
+- For `((r & p) & q) <=> (p & (q & r))`, swap inside the left pair,
+  rotate, then swap the tail. The representative is `p & (q & r)`.
+- For `((p & q) & p) <=> (p & q)`, expose p twice, group the two
+  copies and use reverse idempotence at the left child.
+- For `((p & q) & r) strictif (p & r)`, start with B2 on `p & r`
+  and q. Rotate the antecedent, exchange r and q, then rotate back.
+  The two rotations share a checked 12.5 template.
+- For `p strictif (p | q)`, contrapose B2 on `~p` and `~q`, eliminate
+  double negation on the left and contract DEF_OR on the right.
+- For `((p | q) | r) <=> (p | (q | r))`, the two dual products are
+  `((~p & ~q) & ~r)` and `(~p & (~q & ~r))`. One rotation under
+  negation connects them.
+- In `((<>~p & q) & (r strictif p)) strictif ((r strictif p) & <>~p)`,
+  the implication and the modal formula each count as one factor.
+- For `p <=> (p | p)`, start with the B5-free double-negation proof
+  using S1-009 and elimination. Expand the inner `~p` by idempotence,
+  then contract DEF_OR. This takes 49 reachable nodes.
+
+### Resource interpretation
+
+Each support comparison (factor_analyses), accepted proposal
+(algebraic_plans), planned edit (algebraic_edits), uncached law
+(algebraic_laws), replayed edit (algebraic_steps), contraposition and
+final offer consumes a candidate. The width heuristic, factor scans,
+sorting and path selection are local work bounded by input size.
+Conjunction macros reserve depth two for local laws and their application.
+Dual macros reserve three for endpoint conversion as well. Ordinary
+parents add depth as before. Macro edits are charged individually even
+when the whole construction is a single search fact. Search states and
+formula bounds apply to public obligations and admitted facts. Internal
+law instances and converted formulas can be larger. Final admission
+checks the reachable DAG against the node limit and forbidden schemas.
+
+Trace events record proposed supports and counts, residuals, the common
+product, edit paths, directions and rejected plans. The summary reports
+the winning route, native histogram and dependencies. Repeated local laws
+share session references (algebraic_reuses). A single rotation uses the
+derived constructor. Multiple rotations can share one checked template
+through simultaneous Sa. Double-negation instances normally use the
+reduced proof, with a B5 route when required. Disabling direct matching
+also excludes using the root projection as the B2 seed of a subplan.
+
+The planner is sufficient for many homogeneous goals. It does not search
+all groupings, solve arbitrary equivalence between opaque factors, infer
+distributivity or decide failures. Local strategy order can affect proof
+size and which alternatives fit the remaining budget.

@@ -8,7 +8,8 @@ from .. import kernel as k
 from ..derived import Ref
 from ..derived.modal import ALT, PRIMARY, S4
 from ..errors import SchemaMatchError
-from ..syntax import And, EquivS as E, Neg, Poss, StrictImp as I, pretty_formula as show
+from ..syntax import And, EquivS as E, Neg, Or, Poss, StrictImp as I, pretty_formula as show
+from .algebraic import Algebra, factors
 from .joins import Rewrites
 from .library import Library, match
 from .plans import conversions, middles, occurrences, reductions, size, unbox
@@ -63,6 +64,7 @@ class Run:
         self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
+        self.algebra = Algebra(self)
         self.library = Library(session, alternatives=bool(policy.require))
 
     def count(self, key):
@@ -112,9 +114,9 @@ class Run:
             todo.extend(parents)
         return len(seen), frozenset(deps)
 
-    def offer(self, goal, method, make, *parents, detail=""):
+    def offer(self, goal, method, make, *parents, detail="", macro_depth=1):
         self.charge("generated_candidates", "max_candidates")
-        depth = 1 + max((p.depth for p in parents), default=0)
+        depth = max(macro_depth, 1 + max((p.depth for p in parents), default=0))
         if depth > self.cfg.max_depth or size(goal) > self.cfg.max_formula_size:
             reason = "max_depth" if depth > self.cfg.max_depth else "max_formula_size"
             self.prune(reason)
@@ -270,8 +272,19 @@ class Run:
                     self.offer(g, "iteration", lambda: s.fold(cursor, layers), detail=layers)
                     if self.facts[g] and not self.policy.require:
                         return
-        if isinstance(g, E) and g.left != g.right:
-            Planner(self).prove(g, level)
+        if isinstance(g, I) or (isinstance(g, E) and g.left != g.right):
+            # Keep short structural comparisons and ordinary projection
+            # chains first. Avoid branching over long products or duals.
+            wide = any(sum(1 for _ in factors(t, type(t))) > 4
+                       for t in (g.left, g.right) if isinstance(t, (And, Or)))
+            early = wide or (isinstance(g, I) and isinstance(g.right, Or))
+            local = Planner(self).prove if isinstance(g, E) else self.arrows
+            if early:
+                self.algebra.try_goal(g)
+            if not self.facts[g] or self.policy.require:
+                local(g, level)
+            if not early and (not self.facts[g] or self.policy.require):
+                self.algebra.try_goal(g)
             if self.facts[g] and not self.policy.require:
                 return
         if isinstance(g, (And, E)):
@@ -284,8 +297,6 @@ class Run:
                         self.offer(g, "equivalence", lambda: s.equivalence(h.ref, j.ref), h, j)
                     else:
                         self.offer(g, "adjunction", lambda: s.ad(h.ref, j.ref), h, j)
-        if isinstance(g, I):
-            self.arrows(g, level)
         if not self.facts[g] or self.policy.require:
             self.rewrite(g, level)
         if isinstance(g, I) and g.left != g.right and (not self.facts[g] or self.policy.require):
