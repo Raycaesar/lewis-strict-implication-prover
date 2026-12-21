@@ -10,6 +10,7 @@ from ..derived.modal import ALT, PRIMARY, S4
 from ..errors import SchemaMatchError
 from ..syntax import And, EquivS as E, Neg, Or, Poss, StrictImp as I, pretty_formula as show
 from .algebraic import Algebra, factors
+from .global_planner import Agenda
 from .joins import Rewrites
 from .library import Library, match
 from .plans import conversions, middles, occurrences, reductions, size, unbox
@@ -64,6 +65,7 @@ class Run:
         self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
+        self.agenda = None
         self.algebra = Algebra(self)
         self.library = Library(session, alternatives=bool(policy.require))
 
@@ -127,6 +129,18 @@ class Run:
         self.time_check()
         if self.s.formula(ref) != goal:
             raise RuntimeError(f"wrong conclusion from {method}")
+        if self.agenda and not self.cfg.direct:
+            # A suspended child must not smuggle in the excluded root.
+            seen, todo = set(), [ref]
+            while todo:
+                node = todo.pop()
+                if node in seen:
+                    continue
+                if node is not ref and node.formula == self.goal:
+                    self.count("excluded_root_uses")
+                    return
+                seen.add(node)
+                todo.extend(self.s._steps[node][0])
         nodes, deps = self.reachable(ref)
         if nodes > self.cfg.max_proof_nodes or deps & self.policy.forbid:
             reason = "max_proof_nodes" if nodes > self.cfg.max_proof_nodes else "dependency_policy"
@@ -154,6 +168,8 @@ class Run:
             self.outgoing[goal.left].append(fact)
             self.incoming[goal.right].append(fact)
         self.queue.append(fact)
+        if self.agenda:
+            self.agenda.notify(fact)
         if self.cfg.backward:
             self.wake(fact)
         if method == "rewrite" or method.endswith("-Sb"):
@@ -389,6 +405,11 @@ class Run:
         try:
             if not self.enter(self.goal, 1):
                 return None
+            if self.cfg.global_only:
+                if isinstance(self.goal, (I, E)):
+                    self.algebra.try_goal(self.goal)
+                Agenda(self).search()
+                return None
             if self.cfg.max_depth > 1 and self.cfg.forward:
                 self.forward()
             if self.cfg.backward:
@@ -402,6 +423,8 @@ class Run:
                 del self.dirty[task]
                 self.count("reactivations")
                 self.solve(*task)
+            if self.cfg.global_search and self.cfg.backward:
+                Agenda(self).search()
             self.time_check()
             self.info["plans_exhausted"] = True
             self.event("exhausted", reason=self.reason)
