@@ -142,20 +142,20 @@ Independent review and hosted CI for this local candidate remain open.
 
 # M4 — Automatic proof search
 
-M4.1 is a local candidate for independent review. The [bounded searcher](SEARCH.md)
+M4.2 is a local candidate for generalization audit. The [bounded searcher](SEARCH.md)
 and [benchmark suite](SEARCH_BENCHMARKS.md) cover the following strategies.
 
-- exact theorem lookup;
-- schema-directed matching;
-- bounded forward saturation;
-- goal-directed backward macro search;
-- bidirectional search;
-- local ranking of templates and middle terms;
-- proof caching.
+- exact theorem lookup
+- schema-directed matching
+- bounded forward saturation
+- goal-directed backward macro search
+- bidirectional search
+- local ranking of templates and middle terms
+- proof caching, indexed occurrence joins and backward reactivation
+- structural equivalence planning with explicit definition changes.
 
 Search is untrusted. Global best-first search, completeness, least-system
-analysis and proof minimization remain open. Review M4.1 before choosing
-the M4.2 optimization priorities.
+analysis and proof minimization remain open.
 
 ### Required failure message
 

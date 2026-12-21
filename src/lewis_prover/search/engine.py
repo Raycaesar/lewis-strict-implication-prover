@@ -9,8 +9,10 @@ from ..derived import Ref
 from ..derived.modal import ALT, PRIMARY, S4
 from ..errors import SchemaMatchError
 from ..syntax import And, EquivS as E, Poss, StrictImp as I, pretty_formula as show
+from .joins import Rewrites
 from .library import Library, match
 from .plans import conversions, middles, occurrences, reductions, size, unbox
+from .structural import Planner
 
 
 class Stop(Exception):
@@ -39,16 +41,46 @@ class Run:
     def __init__(self, session, goal, config, policy, info, trace, start):
         self.s, self.goal, self.cfg, self.policy = session, goal, config, policy
         self.info, self.trace = info, trace
+        info.update(structural_comparisons=0, solved_equivalences=0, reused_proofs=0,
+                    sb_applications=0, definition_expand=0, definition_contract=0,
+                    reactivations=0, dominated_candidates=0, rejected_candidates=0,
+                    pruned_dependency_policy=0)
         self.deadline = start + config.timeout
         self.reason = "plans_exhausted"
         self.facts = defaultdict(list)
-        self.outgoing, self.incoming, self.head = (defaultdict(list) for _ in range(3))
+        self.outgoing, self.incoming = defaultdict(list), defaultdict(list)
         self.active, self.seeded, self.visited = set(), set(), set()
         self.queue = deque()
+        self.rewrites = Rewrites()
+        self.stack = []
+        self.watch = defaultdict(dict)
+        self.endpoints = defaultdict(dict)
+        self.dirty = {}
+        # Only an admitted fact can invalidate an attempted obligation.
+        # Coalesce multiple updates until the current recursion unwinds.
+        self.revisions = defaultdict(int)
         self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
         self.library = Library(session)
+
+    def count(self, key):
+        self.info[key] = self.info.get(key, 0) + 1
+
+    def prune(self, reason):
+        self.count("pruned_" + reason)
+        if reason != "dependency_policy" and self.reason != "dependency_policy":
+            self.reason = reason
+
+    def wake(self, fact):
+        g = fact.goal
+        waiting = dict(self.watch[g])
+        if isinstance(g, I):
+            waiting.update(self.endpoints["left", g.left])
+            waiting.update(self.endpoints["right", g.right])
+        for task in waiting:
+            self.revisions[task] += 1
+            self.dirty[task] = None
 
     def time_check(self):
         if monotonic() >= self.deadline:
@@ -83,7 +115,10 @@ class Run:
         self.charge("generated_candidates", "max_candidates")
         depth = 1 + max((p.depth for p in parents), default=0)
         if depth > self.cfg.max_depth or size(goal) > self.cfg.max_formula_size:
-            self.reason = "max_depth" if depth > self.cfg.max_depth else "max_formula_size"
+            reason = "max_depth" if depth > self.cfg.max_depth else "max_formula_size"
+            self.prune(reason)
+            self.count("rejected_candidates")
+            self.event("rejected", method=method, reason=reason, detail=detail)
             return
         ref = make()
         self.time_check()
@@ -91,12 +126,17 @@ class Run:
             raise RuntimeError(f"wrong conclusion from {method}")
         nodes, deps = self.reachable(ref)
         if nodes > self.cfg.max_proof_nodes or deps & self.policy.forbid:
-            self.reason = "max_proof_nodes" if nodes > self.cfg.max_proof_nodes else "dependency_policy"
-            self.event("rejected", method=method, reason=self.reason, detail=detail)
+            reason = "max_proof_nodes" if nodes > self.cfg.max_proof_nodes else "dependency_policy"
+            self.prune(reason)
+            if goal == self.goal:
+                self.reason = reason
+            self.count("rejected_candidates")
+            self.event("rejected", method=method, reason=reason, detail=detail)
             return
         bucket = self.facts[goal]
         if any(f.deps == deps and f.nodes <= nodes and f.depth <= depth for f in bucket):
             self.info["cache_hits"] += 1
+            self.count("dominated_candidates")
             return
         step = dict(method=method, goal=show(goal), detail=detail)
         # Keep explanations bounded even on highly shared DAGs.
@@ -107,15 +147,21 @@ class Run:
         self.info["admitted_candidates"] += 1
         self.info["explored_depth"] = max(depth, self.info["explored_depth"])
         self.event("admitted", **step, score=[nodes, len(deps)], dependencies=sorted(deps))
-        self.head[type(goal)].append(fact)
         if isinstance(goal, I):
             self.outgoing[goal.left].append(fact)
             self.incoming[goal.right].append(fact)
         self.queue.append(fact)
+        if self.cfg.backward:
+            self.wake(fact)
+        if method in ("rewrite", "forward-Sb", "structural-Sb"):
+            self.count("sb_applications")
+        if method in ("definition", "forward-definition", "structural-definition"):
+            self.count("definition_" + detail["direction"])
         if goal == self.goal:
             if self.policy.require <= deps:
                 raise Solved(fact)
             self.reason = "dependency_policy"
+            self.count("pruned_dependency_policy")
             self.event("missing", schemas=sorted(self.policy.require - deps))
 
     def seed(self, goal):
@@ -161,7 +207,7 @@ class Run:
     def enter(self, goal, level):
         self.time_check()
         if level > self.cfg.max_depth or size(goal) > self.cfg.max_formula_size:
-            self.reason = "max_depth" if level > self.cfg.max_depth else "max_formula_size"
+            self.prune("max_depth" if level > self.cfg.max_depth else "max_formula_size")
             return False
         if goal in self.active:
             self.event("cycle", goal=show(goal))
@@ -172,23 +218,32 @@ class Run:
             self.charge("expanded_states", "max_states")
             self.info["explored_depth"] = max(level, self.info["explored_depth"])
             self.seed(goal)
+            if self.cfg.forward:
+                self.rewrites.demand(self, goal)
         else:
             self.info["cache_hits"] += 1
         return True
 
     def solve(self, goal, level=1, shallow=False):
-        if not self.enter(goal, level):
+        entered = self.enter(goal, level)
+        if self.stack and level <= self.cfg.max_depth:
+            self.watch[goal][self.stack[-1]] = None
+        if not entered:
             return ()
         if shallow or not self.cfg.backward or (self.facts[goal] and not self.policy.require):
             return tuple(self.facts[goal])
-        key = (goal, level, len(self.facts[goal]))
+        task = (goal, level)
+        key = (task, len(self.facts[goal]), self.revisions[task])
         if key in self.visited:
             return tuple(self.facts[goal])
         self.visited.add(key)
         self.active.add(goal)
+        self.dirty.pop(task, None)
+        self.stack.append(task)
         try:
             self.backward(goal, level)
         finally:
+            self.stack.pop()
             self.active.remove(goal)
         return tuple(self.facts[goal])
 
@@ -202,7 +257,7 @@ class Run:
             self.offer(g, "reflexivity", lambda: (s.identity if isinstance(g, I)
                                                  else s.reflexive)(g.left))
         if level >= self.cfg.max_depth:
-            self.reason = "max_depth"
+            self.prune("max_depth")
             return
         if (isinstance(g, E) and isinstance(g.right, Poss)
                 and s.basis.basis_id in (S4, PRIMARY, ALT) and (self.cfg.direct or g != self.goal)):
@@ -214,6 +269,10 @@ class Run:
                     self.offer(g, "iteration", lambda: s.fold(cursor, layers), detail=layers)
                     if self.facts[g] and not self.policy.require:
                         return
+        if isinstance(g, E) and g.left != g.right:
+            Planner(self).prove(g, level)
+            if self.facts[g] and not self.policy.require:
+                return
         if isinstance(g, (And, E)):
             a, b = g.left, g.right
             if isinstance(g, E):
@@ -228,6 +287,8 @@ class Run:
             self.arrows(g, level)
         if not self.facts[g] or self.policy.require:
             self.rewrite(g, level)
+        if isinstance(g, I) and g.left != g.right and (not self.facts[g] or self.policy.require):
+            Planner(self).prove(g, level)
 
     def arrows(self, g, level):
         s = self.s
@@ -243,6 +304,8 @@ class Run:
             for f in self.solve(eq, level + 1, True):
                 self.offer(g, "direction", lambda: s.directions(f.ref)[right], f)
         # Backward obligations consume already established outgoing/incoming edges.
+        self.endpoints["left", x][self.stack[-1]] = None
+        self.endpoints["right", z][self.stack[-1]] = None
         existing = [f.goal.right for f in self.outgoing[x]]
         existing += [f.goal.left for f in self.incoming[z]]
         candidates = dict.fromkeys([*existing, *middles(x, z)])
@@ -308,9 +371,18 @@ class Run:
                 self.forward()
             if self.cfg.backward:
                 self.solve(self.goal)
-            if self.cfg.forward:
-                self.saturate()
+            while True:
+                if self.cfg.forward:
+                    self.saturate()
+                if not self.dirty:
+                    break
+                task = next(iter(self.dirty))
+                del self.dirty[task]
+                self.count("reactivations")
+                self.solve(*task)
             self.time_check()
+            self.info["plans_exhausted"] = True
+            self.event("exhausted", reason=self.reason)
         except Solved as solved:
             return solved.args[0]
 
@@ -393,15 +465,4 @@ class Run:
                     self.offer(result, "forward-definition",
                                lambda: s.convert(f.ref, kind, direction, *path), f,
                                detail=dict(path=path, direction=direction, definition=kind))
-            for eq in tuple(self.head[E]):
-                self.time_check()
-                e = eq.goal
-                for path, node in occurrences(a):
-                    if node not in (e.left, e.right) or e.left == e.right:
-                        continue
-                    reverse = node == e.right
-                    result = k.replace_occurrence(a, path, e.left if reverse else e.right, s.spec)
-                    if result in self.wanted:
-                        self.offer(result, "forward-Sb",
-                                   lambda: s.sb(eq.ref, f.ref, *path, reverse=reverse), eq, f,
-                                   detail=dict(path=path, reverse=reverse, before=show(a)))
+            self.rewrites.index(self, f)

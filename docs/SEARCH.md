@@ -1,6 +1,6 @@
 # Bounded automatic proof search
 
-M4.1 accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
+M4.2 accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
 It uses the surface parser and returns standalone certificates checked by
 the unchanged M1 kernel. Use a checkout with the project dependencies.
 
@@ -71,7 +71,7 @@ directory. Each call starts a fresh session.
 |---|---:|---|
 | --max-depth | 8 | Obligation level and composition depth, starting at one for leaves |
 | --max-states | 300 | Distinct surface obligations opened for seeding |
-| --max-candidates | 1200 | Concrete proposed constructions including duplicates and rejected attempts |
+| --max-candidates | 1200 | Proposed constructions, including duplicates, rejections and structural comparisons |
 | --max-formula-size | 160 | Constructor occurrences per search goal or fact |
 | --max-proof-nodes | 3000 | Reachable native nodes per candidate after construction |
 | --timeout | 15 | Monotonic seconds, cooperative checks between operations and after verification |
@@ -82,7 +82,11 @@ or a macro can overrun the deadline. The limits are not OS isolation.
 The summary separates generated and admitted candidates from expanded
 states, maximum explored depth, repeated states or dominated results
 (cache_hits), elapsed seconds and the accepted native DAG size.
-stop_reason records a hard stop or the last relevant pruning reason.
+A hard stop such as timeout or max_candidates takes precedence. When the
+agenda drains, plans_exhausted is true and stop_reason reports exhaustion
+or a pruning reason. Only a rejected or policy-incomplete proof of the
+requested goal can set dependency_policy. A rejected subgoal is counted
+separately. Even a rejected root says nothing about other possible proofs.
 
 ## How plans become proofs
 
@@ -125,7 +129,85 @@ stop_reason records a hard stop or the last relevant pruning reason.
    dependencies with the requested policy.
 
 There is no general deduction theorem, contextual arrow lifting, semantic
-oracle or unrestricted necessitation. Middle-term selection, shallow
-rewriting and the demand set are incomplete. A longer proof or a proof
+oracle or unrestricted necessitation. Middle-term selection, structural
+planning and the demand set are incomplete. A longer proof or a proof
 outside the available templates may be missed. See the
 [benchmark and review commands](SEARCH_BENCHMARKS.md).
+
+## Structural planning in M4.2
+
+The [planner](../src/lewis_prover/search/structural.py) starts with two
+visible trees. For a strict equivalence it runs before splitting the goal
+into opposite arrows. For an implication it can also run after ordinary
+arrow and local rewrite attempts. An implication can supply the context
+theorem, but only a proved strict equivalence can license replacement.
+No assumption of modal monotonicity is needed.
+
+1. Skip identical subtrees. At a disagreement try a previously proved
+   equivalence or a checked instance in either direction. The active
+   equivalence cannot justify itself. A direct match for a larger subtree
+   can save several edits. Templates retain M1 simultaneous Sa semantics.
+2. Descend through matching heads, visiting arg or left then right.
+   When that fails, try a definition opening that aligns the two heads.
+   M1 computes the expansion. Opening the source emits an expansion
+   before the inner edits. Opening the target schedules the inverse
+   contraction after them. Opening both does both. Descent never tries
+   the inverse contraction as a new branch.
+3. A fallback tries a smaller intermediate or a conjunction rearrangement
+   that increases the number of matching children. It requires a proved
+   equivalence for the intermediate. This permits a change at a parent
+   followed by a change inside that parent. Failed comparisons are cached
+   locally by endpoints and level.
+4. Start from reflexivity on the source. Replay the edits on the right
+   side of the **current** theorem. Every intermediate must pass the same
+   admission checks as any other fact. The M1 operations reselect a path
+   at each step. A reverse edit passes the original proof and the reverse
+   direction to Sb. The native document retains both parents and the
+   resulting surface tree even if the diagnostic trace is truncated.
+
+For example, to prove `(p | q) <=> (q | p)`, expand DEF_OR at right in
+reflexivity, use conjunction commutativity on the negated arguments at
+right.arg, then contract DEF_OR at right. For
+`((p & q) strictif (p & q)) <=> ((q & p) strictif (q & p))`,
+two Sb nodes share one commutativity parent. Their paths are right.left
+and right.right. For `(p & q) <=> (~~p & ~~q)`, the B5-free run shares the
+reduced double-negation template across substitutions for p and q.
+
+[Forward Sb](../src/lewis_prover/search/joins.py) indexes processed
+contexts by subtree with a separate path for every occurrence. It indexes
+equivalences by both endpoints. Whichever parent arrives second can
+trigger a demanded conclusion. A late demand also probes the reverse
+index to find processed predecessors. Only facts that can still serve
+as parents under the depth limit enter these indexes. Backward calls
+subscribe to requested children and relevant arrow endpoints. Each new
+admission can invalidate a previous attempt. Retries coalesce by goal
+and level and run after active calls unwind. Dominated candidates never
+cause retries.
+
+### Accounting and limits
+
+Each uncached nonidentity comparison consumes one candidate, including
+unsuccessful comparisons. Descending a child, trying an intermediate or
+opening aligned definitions increases the comparison level. Each distinct
+seeded obligation consumes a state. Repeated visits and wakeups use the
+same state budget. Every proposed native construction, including every
+replayed edit, consumes a separate candidate and has depth one plus the
+maximum parent depth. Formula limits apply to comparison pairs, seeded
+goals and facts. Index probes and temporary variants are work within
+these operations. Timeout checks are cooperative.
+
+The summary records structural_comparisons, solved_equivalences (selected
+equivalence premises, including repeated uses), reused_proofs,
+reactivations, dominated_candidates, rejected_candidates and pruning
+counts. sb_applications, definition_expand and definition_contract count
+admitted search steps. The rules histogram instead includes all reachable
+native nodes, including operations internal to macros and templates.
+The historical proof ID M4.1 is retained for byte compatibility.
+
+The planner takes the first workable local decomposition and prefers
+facts satisfying more required dependencies, then small proofs. It does
+not enumerate all combinations or backtrack over every edit ordering.
+A long sequence can exceed depth even when regrouping it would work.
+Openings that do not align heads, arbitrary intermediates and undemanded
+forward conclusions may be missed. Repeated occurrences can still cause
+many index probes. No bound implies completeness or minimality.
