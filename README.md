@@ -35,7 +35,9 @@ at `1d9d456`. M3.1 adds [Feys reconstructions](docs/FEYS_RECONSTRUCTION.md)
 and [checked replay across normalized bases](docs/SYSTEM_BRIDGES.md). Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
 native proof examples. The original verifier remains the acceptance boundary.
 
-**M4.1 local search candidate.** See [bounded proof search](docs/SEARCH.md)
+**M4.2 local search candidate, pending independent audit.**
+The searcher can now combine multiple one-position replacements with
+explicit definition changes under nested constructors. See [bounded proof search](docs/SEARCH.md)
 and [benchmarks](docs/SEARCH_BENCHMARKS.md). From the checkout root run
 
 ```sh

@@ -1,6 +1,7 @@
 """Bounded native proof search. Run from the checkout root."""
 
 import argparse
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import sys
@@ -72,10 +73,17 @@ def main():
                 files["proof.json"] = result.proof.raw
                 files["proof.txt"] = (result.proof.text + "\n").encode()
             files["summary.json"] = encode(summary)
-            out.mkdir()
-            for name, data in files.items():
-                with (out / name).open("xb") as stream:
-                    stream.write(data)
+            # Reserve the directory exclusively. Roll back only files
+            # created here, including a partially written final summary.
+            with ExitStack() as rollback:
+                out.mkdir()
+                rollback.callback(out.rmdir)
+                for name, data in files.items():
+                    path = out / name
+                    with path.open("xb") as stream:
+                        rollback.callback(path.unlink, missing_ok=True)
+                        stream.write(data)
+                rollback.pop_all()
     except (ValueError, FileExistsError) as exc:
         summary = dict(result=INVALID, stop_reason=str(exc))
     except Exception as exc:
