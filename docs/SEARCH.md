@@ -1,6 +1,6 @@
 # Bounded automatic proof search
 
-M4.3A accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
+M4.3B accepts theorem goals in all [six exact bases](SYSTEM_BRIDGES.md).
 It uses the surface parser and returns standalone certificates checked by
 the unchanged M1 kernel. Use a checkout with the project dependencies.
 
@@ -351,3 +351,70 @@ The planner is sufficient for many homogeneous goals. It does not search
 all groupings, solve arbitrary equivalence between opaque factors, infer
 distributivity or decide failures. Local strategy order can affect proof
 size and which alternatives fit the remaining budget.
+
+## Global proof planning in M4.3B
+
+The [agenda](../src/lewis_prover/search/global_planner.py) runs by
+default after the local backward and forward queues drain. Both phases
+share a session and the same counters. A hard resource stop can prevent
+the agenda from starting. A one-node schema success still returns
+immediately. No mode changes the frozen native proof language.
+
+| Python option | CLI | Effect |
+|---|---|---|
+| global_search=False | --no-global | Keep the local strategies |
+| global_only=True | --global-only | Start with the agenda after seeding and root identity or factor attempts |
+| improve=True | --improve | Verify a first proof, then try to reduce its reachable cost |
+
+Use one scheduling option at a time. In Python global_only takes
+precedence for discovery. Disabling backward search disables the default
+fallback. For exact and matching ablations see SEARCH_BENCHMARKS.md.
+The existing exact and direct flags continue to control seeding.
+In particular, subgoals can use templates even with direct disabled.
+
+An obligation has alternative plans. Each plan specifies all required
+premises. The queue orders plans lexicographically by missing premise
+count, then by five times obligation level plus a rule weight, capped
+parent cost divided by ten, total premise size divided by eight, and
+twice the uncovered required schema count. Integer divisions round down.
+Parent cost uses the first fact per solved premise and caps the sum at
+80. Weights are 1 for conversion, 3 for chaining, 9 for contraposition
+and 2 otherwise. This ranks opportunities heuristically. Admission
+counts the actual reachable union of ancestors. A serial number breaks
+ties and every eighth removal takes the oldest pending plan.
+
+The search proposes intermediate terms from endpoints, projections,
+modal layers, incoming and outgoing edges, equivalence neighbors,
+sorted factor products, intersections and residuals. It considers
+conversions, shrinking edits, a double-negation expansion at a possible
+actuality premise, and direction, contextual, detachment and chain
+plans. For example, to prove `~(q | p) strictif ~((p | q) & r)`,
+prove `((p | q) & r) strictif (q | p)` through `p | q` and use checked
+contraposition. For `~<>p strictif ~p`, actuality at ~p gives
+`~<>~~p strictif ~p`. Reverse Sb uses double negation at left.arg.arg.
+The historical possibility proof depends on A7, so the agenda avoids
+using contraposition of that proof as an alternative A7 discovery.
+
+Each distinct plan costs a candidate. Expanding missing premises uses
+the normal state budget, and each construction goes through the normal
+offer checks. Only the first 16 conversion variants are considered per
+expansion. A goal expands again only at a shallower level. A plan
+subscribes to each premise and wakes when new facts arrive. Each tuple
+of actual proof references fires once per plan. Self and root premise
+edges are excluded. Cycles lacking evidence cannot fire. New facts can
+suggest further middle terms. Dependency alternatives share the same
+basis and policy for the duration of a call. The trace records proposals,
+selections, expansions and admissions. Summary counters distinguish
+middle proposals, queue removals, suspensions and unresolved plans.
+
+[Optional improvement](../src/lewis_prover/search/improve.py) replays
+the verified DAG in dependency order. A node can reuse an earlier
+reference with the same surface conclusion and primitive dependency set.
+Each visit consumes one candidate. Up to 24 further agenda removals
+can seek a competing composition when global and backward search are
+enabled. Only a strictly smaller reachable proof that passes export and
+verification replaces the incumbent. Resource exhaustion here retains
+a verified proof. The plan for native sharing describes the original
+construction. The delivered rule counts and size describe the new DAG.
+This procedure can miss cheaper alternatives and does not certify
+optimality.

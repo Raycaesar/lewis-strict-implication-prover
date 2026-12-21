@@ -142,7 +142,7 @@ Independent review and hosted CI for this local candidate remain open.
 
 # M4 — Automatic proof search
 
-M4.3A is a local implementation candidate following the M4.2 audit. The [bounded searcher](SEARCH.md)
+M4.3B is a local candidate following the M4.2 audit. The [bounded searcher](SEARCH.md)
 and [benchmark suite](SEARCH_BENCHMARKS.md) cover the following strategies.
 
 - exact theorem lookup
@@ -153,9 +153,10 @@ and [benchmark suite](SEARCH_BENCHMARKS.md) cover the following strategies.
 - local ranking of templates and middle terms
 - proof caching, indexed occurrence joins and backward reactivation
 - structural equivalence planning with explicit definition changes
-- proof-producing ACI normalization, factor projection and disjunction dualization.
+- proof-producing ACI normalization, factor projection and disjunction dualization
+- bounded best-first planning and optional DAG sharing.
 
-Search is untrusted. Global best-first search, completeness, least-system
+Search is untrusted. Completeness, least-system
 analysis and proof minimization remain open.
 
 ### Required failure message

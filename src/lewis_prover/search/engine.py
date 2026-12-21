@@ -168,8 +168,6 @@ class Run:
             self.outgoing[goal.left].append(fact)
             self.incoming[goal.right].append(fact)
         self.queue.append(fact)
-        if self.agenda:
-            self.agenda.notify(fact)
         if self.cfg.backward:
             self.wake(fact)
         if method == "rewrite" or method.endswith("-Sb"):
@@ -182,6 +180,10 @@ class Run:
             self.reason = "dependency_policy"
             self.count("pruned_dependency_policy")
             self.event("missing", schemas=sorted(self.policy.require - deps))
+
+        # Do not spend the last candidate on propagating a solved root.
+        if self.agenda:
+            self.agenda.notify(fact)
 
     def seed(self, goal):
         """Direct facts include restricted Sa instances used by both directions."""
@@ -406,9 +408,13 @@ class Run:
             if not self.enter(self.goal, 1):
                 return None
             if self.cfg.global_only:
+                if isinstance(self.goal, (I, E)) and self.goal.left == self.goal.right:
+                    make = self.s.identity if isinstance(self.goal, I) else self.s.reflexive
+                    self.offer(self.goal, "reflexivity", lambda: make(self.goal.left))
                 if isinstance(self.goal, (I, E)):
                     self.algebra.try_goal(self.goal)
                 Agenda(self).search()
+                self.info["plans_exhausted"] = True
                 return None
             if self.cfg.max_depth > 1 and self.cfg.forward:
                 self.forward()

@@ -35,8 +35,8 @@ at `1d9d456`. M3.1 adds [Feys reconstructions](docs/FEYS_RECONSTRUCTION.md)
 and [checked replay across normalized bases](docs/SYSTEM_BRIDGES.md). Run `PYTHONPATH=src python -m lewis_prover.derived --list` for
 native proof examples. The original verifier remains the acceptance boundary.
 
-**M4.3A local search candidate, pending independent audit.**
-The searcher now constructs conjunction and disjunction rearrangements,
+**M4.3B local search candidate, pending independent audit.**
+The searcher schedules intermediate obligations and constructs conjunction and disjunction rearrangements,
 removes repeated factors and proves directed factor inclusions.
 Each step uses native proof operations. See [bounded proof search](docs/SEARCH.md)
 and [benchmarks](docs/SEARCH_BENCHMARKS.md). From the checkout root run

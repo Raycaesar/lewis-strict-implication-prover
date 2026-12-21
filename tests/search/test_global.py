@@ -86,3 +86,48 @@ def test_policy_and_session_isolation(engine):
         a.s.sb(arrow, arrow, "left")
     with pytest.raises(ValueError):
         a.s.postulate("A8", P=Atom("p"), Q=Atom("q"))
+
+
+def test_context_and_repeated_tail(engine):
+    from functools import reduce
+    from lewis_prover.syntax import And, EquivS, Or
+    r = engine.prove("<>(p | q) <=> <>(q | p)", "S1", config=ONLY)
+    assert r.summary["strategy"] == "global-context"
+    for op in And, Or:
+        p = Atom("p")
+        g = EquivS(reduce(op, [p] * 40), p)
+        r = engine.prove(g, "S1")
+        assert_native(engine, r, g, "S1", "S1_B1_B7")
+        assert r.summary["algebraic_reuses"] >= 38
+
+
+def test_reverse_and_wrong_occurrences(engine):
+    from lewis_prover.search.engine import Solved
+    from lewis_prover.syntax import And, Neg
+    r = run_for(engine, "(p & q) strictif p", ONLY)
+    s = r.s
+    p, q = map(Atom, "pq")
+    # Feed a checked opposite arrow to the graph in isolation.
+    v = s.postulate("B2", P=p, Q=q)
+    opposite = I(Neg(p), Neg(And(p, q)))
+    r.offer(opposite, "given", lambda: s.contrapose(v))
+    a = Agenda(r)
+    a.propose(r.goal, 1, "uncontra", (opposite,))
+    with pytest.raises(Solved) as solved:
+        a.search()
+    f = solved.value.args[0]
+    assert f.method == "global-uncontra" and s.export(f.ref, r.goal)
+    eq = s.commute(p, q)
+    h = s.sb(eq, v, "left")
+    with pytest.raises(ValueError):
+        s.sb(eq, h, "left")
+    with pytest.raises(ValueError):
+        s.sb(eq, h, "right", reverse=True)
+
+
+def test_budget_after_verification(engine):
+    r = engine.prove("p strictif (p | q)", "S1", config=SearchConfig(improve=True))
+    assert r.summary["original_nodes"] > len(r.proof.ids)
+    cfg = SearchConfig(improve=True, max_candidates=60)
+    limited = engine.prove("p strictif (p | q)", "S1", config=cfg)
+    assert limited.result == PROVED and limited.summary["generated_candidates"] <= 60

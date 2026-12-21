@@ -55,6 +55,18 @@ def extract(tree, wanted, path, emit):
 
 def normalize(tree, order, emit):
     """Plan a right comb in the given order with one copy per factor."""
+    if len(order) == 1:
+        # Every internal node becomes x & x after its children contract.
+        # Avoid repeatedly extracting the same leaf from a long spine.
+        todo = [(tree, (), False)]
+        while todo:
+            t, pos, ready = todo.pop()
+            if ready:
+                emit(Edit(pos, "duplicate", order, True))
+            elif isinstance(t, And):
+                todo.extend(((t, pos, True), (t.right, pos + ("right",), False),
+                             (t.left, pos + ("left",), False)))
+        return
     counts = Counter(factors(tree, And))
     path = ()
     for x in order:

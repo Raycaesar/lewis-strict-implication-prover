@@ -6,7 +6,7 @@ from heapq import heappop, heappush
 from itertools import islice, product
 
 from .. import kernel as k
-from ..syntax import Formula, And, EquivS as E, Neg, Or, Poss, StrictImp as I, pretty_formula as show
+from ..syntax import And, EquivS as E, Formula, Neg, Or, Poss, StrictImp as I, pretty_formula as show
 from .algebraic import factors
 from .plans import conversions, middles, occurrences, reductions, size, unbox
 
@@ -107,6 +107,10 @@ class Agenda:
         g = fact.goal
         for plan in self.wait.get(g, ()):
             self.schedule(plan)
+        if isinstance(g, I) and isinstance(g.left, Neg) and isinstance(g.right, Neg):
+            inverse = I(g.right.arg, g.left.arg)
+            if inverse in self.expanded and self.expanded[inverse] < self.r.cfg.max_depth:
+                self.propose(inverse, self.expanded[inverse], "uncontra", (g,))
         if isinstance(g, (I, E)):
             for a, b in [(g.left, g.right)] + ([(g.right, g.left)] if isinstance(g, E) else []):
                 for goal, level in self.sources.get(a, ()):
@@ -123,6 +127,9 @@ class Agenda:
             # from A7. Avoid reversing that derivation as a discovery.
             if x.arg != Poss(y.arg):
                 self.propose(g, level, "contra", (I(y.arg, x.arg),))
+        opposite = I(Neg(y), Neg(x))
+        if self.r.facts.get(opposite):
+            self.propose(g, level, "uncontra", (opposite,))
         for a, b in ((x.arg, y.arg) if isinstance(x, Poss) and isinstance(y, Poss)
                      else (None, None), (unbox(x), unbox(y))):
             if a is not None and b is not None:
@@ -177,6 +184,13 @@ class Agenda:
             self.arrows(g, level)
         if isinstance(g, E):
             self.propose(g, level, "equivalence", (I(g.left, g.right), I(g.right, g.left)))
+            x, y = g.left, g.right
+            if type(x) is type(y) and isinstance(x, (And, Or, E, I, Neg, Poss)):
+                fields = ("arg",) if isinstance(x, (Neg, Poss)) else ("left", "right")
+                changes = tuple(f for f in fields if getattr(x, f) != getattr(y, f))
+                if changes:
+                    needs = tuple(E(getattr(x, f), getattr(y, f)) for f in changes)
+                    self.propose(g, level, "context", needs, *changes)
         if isinstance(g, And):
             self.propose(g, level, "Ad", (g.left, g.right))
         # Prefer contractions to avoid oscillating between surface forms.
@@ -219,6 +233,14 @@ class Agenda:
                 case "convert":
                     name, direction, path = p.args
                     return s.convert(*refs, name, direction, *path)
+                case "context":
+                    h = s.reflexive(p.goal.left)
+                    for ref, field in zip(refs, p.args, strict=True):
+                        r.charge("generated_candidates", "max_candidates")
+                        h = s.sb(ref, h, "right", field)
+                    return h
+                case "uncontra":
+                    return s.uncontrapose(*refs, reduced=s.corpus)
                 case "contra":
                     return s.contrapose(*refs, reduced=s.corpus)
                 case "Sb" | "reverse-Sb":
@@ -254,6 +276,7 @@ class Agenda:
                 r.time_check()
                 p = self.pop()
                 r.count("global_pops")
+                r.event("select", rule=p.rule, goal=show(p.goal), fifo=self.pops % 8 == 0)
                 for n in p.needs:
                     if not r.facts.get(n) and r.enter(n, p.level + 1):
                         if isinstance(n, (I, E)) and not r.facts[n]:
@@ -275,4 +298,6 @@ class Agenda:
                             self.expand(n, p.level + 1)
         finally:
             r.info["global_pending"] = len(self.pending)
+            r.info["global_unresolved"] = sum(any(not r.facts.get(n) for n in p.needs)
+                                               for p in self.known)
             r.agenda = None
