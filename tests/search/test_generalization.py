@@ -149,3 +149,17 @@ def test_two_late_rewrites(engine, reverse):
     assert [step["detail"]["path"] for step in final.plan if step["method"] == "forward-Sb"] == [
         ("right", "left"), ("right", "right")]
     r.s.export(final.ref, r.goal)
+
+
+def test_nonshortest_replay(engine):
+    from lewis_prover.derived.modal import ALT, PRIMARY, S4
+
+    goal = "<><>(a strictif <>b) <=> <>(a strictif <>b)"
+    short = engine.prove(goal, "S5", ALT)
+    assert short.result == PROVED and "C12" not in short.proof.dependencies
+    policy = Policy(require={"C10", "C12"}, forbid={"C11"})
+    other = engine.prove(goal, "S5", ALT, policy=policy)
+    assert other.result == PROVED
+    assert other.summary["plan"][-1]["detail"]["path"] == (S4, PRIMARY, ALT)
+    assert {"C10", "C12"} <= other.proof.dependencies
+    assert "C11" not in other.proof.dependencies

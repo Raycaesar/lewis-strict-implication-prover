@@ -45,16 +45,21 @@ def recipes(spec, corpus):
     }
 
 
-def route(source, dest):
+def routes(source, dest):
+    """Simple licensed paths, shortest first. Longer paths can change dependencies."""
     queue = deque([(source,)])
     while queue:
         path = queue.popleft()
         if path[-1] == dest:
-            return path
+            yield path
+            continue
         for a, b in ROUTES:
             if a == path[-1] and b not in path:
                 queue.append(path + (b,))
-    return ()
+
+
+def route(source, dest):
+    return next(routes(source, dest), ())
 
 
 def match(pattern, target, parameters):
@@ -92,20 +97,24 @@ class Entry:
     path: tuple
 
 
-def entries(dest):
+def entries(dest, *, alternatives=False):
     from .index import ROWS
 
     for name, pid, system, basis, goal, atoms, nodes, deps, digest in ROWS:
-        path = route(basis, dest)
-        if path:
+        for index, path in enumerate(routes(basis, dest)):
+            if index and not any(ROUTES[edge].intersection(deps)
+                                 for edge in zip(path, path[1:])):
+                continue
             yield Entry(name, pid, system, basis, parse_formula(goal), atoms, nodes,
                         deps, digest, path)
+            if not alternatives:
+                break
 
 
 class Library:
-    def __init__(self, session):
+    def __init__(self, session, *, alternatives=False):
         self.s = session
-        self.entries = tuple(entries(session.basis.basis_id))
+        self.entries = tuple(entries(session.basis.basis_id, alternatives=alternatives))
         self.make = recipes(session.spec, session.corpus)
         self.roots = {}
 

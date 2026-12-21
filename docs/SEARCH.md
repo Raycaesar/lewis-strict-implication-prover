@@ -233,3 +233,10 @@ CLI delivery reserves a new directory and opens each file exclusively.
 On ordinary write errors it rolls back the files it created and removes
 the directory if empty. Abrupt process termination and concurrent changes
 to the directory are outside this cleanup guarantee.
+
+When a policy requires particular dependencies, template discovery also
+considers longer simple replay paths with a relevant replacement edge.
+For example, an S4 proof using C10 can travel through primary S5 before
+entering alternative S5. The second replay replaces C11 and can introduce
+C12 alongside C10. Only the final reachable dependencies satisfy a policy.
+Each attempted replay is subject to the ordinary candidate checks.

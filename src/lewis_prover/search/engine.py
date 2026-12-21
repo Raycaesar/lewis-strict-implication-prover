@@ -63,7 +63,7 @@ class Run:
         self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
-        self.library = Library(session)
+        self.library = Library(session, alternatives=bool(policy.require))
 
     def count(self, key):
         self.info[key] = self.info.get(key, 0) + 1
@@ -195,7 +195,7 @@ class Run:
                 self.offer(goal, "schema", lambda: s.postulate(name, **values), detail=name)
         if goal != self.goal and self.facts[goal] and not self.policy.require:
             return
-        for _, _, _, _, e, env in sorted(options):
+        for _, _, _, _, e, env in sorted(options, key=lambda option: option[:4]):
             def build():
                 h = self.library.root(e)
                 return s.sa(h, **env) if env else h
