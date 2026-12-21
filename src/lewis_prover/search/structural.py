@@ -1,6 +1,6 @@
 """Plan local changes on a surface tree, then replay them on a proved context."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from .. import kernel as k
@@ -86,6 +86,47 @@ class Planner:
                     if rest is not None:
                         return rest + (change,) if backwards else (change,) + rest
 
+    def unary_path(self, a, b, path, level):
+        # A single occurrence selector can traverse a whole common spine.
+        # Charge each inspected segment, then try just the endpoint first.
+        r = self.run
+        start = len(path)
+        while type(a) is type(b) and isinstance(a, (Neg, Poss)):
+            r.charge("generated_candidates", "max_candidates")
+            r.count("unary_segments")
+            a, b, path = a.arg, b.arg, path + ("arg",)
+        if len(path) > start + 1:
+            return self.compare(a, b, path, level + 1)
+
+    def branches(self, a, b, path, level):
+        fields = ("arg",) if isinstance(a, (Neg, Poss)) else ("left", "right")
+        parts = []
+        for field in fields:
+            x, y = getattr(a, field), getattr(b, field)
+            child = path + (field,)
+            edits = self.compare(x, y, child, level + 1)
+            if edits is None:
+                return None
+            if edits:
+                parts.append((x, y, child, edits))
+        flat = tuple(edit for *_, edits in parts for edit in edits)
+        if len(parts) < 2 or len(flat) < self.run.cfg.max_depth:
+            return flat
+        # Disjoint siblings commute as edit sequences. Prove long branches
+        # separately so their depths combine by max, not by addition.
+        grouped = []
+        for x, y, child, edits in parts:
+            if len(edits) == 1:
+                grouped.extend(edits)
+                continue
+            local = [replace(e, path=("right",) + e.path[len(child):]) for e in edits]
+            proof = self.replay(E(x, y), level + 1, local)
+            if not proof:
+                return flat
+            self.run.count("grouped_branches")
+            grouped.append(Replacement(child, proof, False))
+        return tuple(sorted(grouped, key=lambda e: e.fact.depth if isinstance(e, Replacement) else 0))
+
     def compare(self, a, b, path, level, root=False):
         r = self.run
         if a == b:
@@ -107,16 +148,13 @@ class Planner:
         if change:
             return (change,)
         if type(a) is type(b) and not isinstance(a, Atom):
-            fields = ("arg",) if isinstance(a, (Neg, Poss)) else ("left", "right")
-            edits = []
-            for field in fields:
-                part = self.compare(getattr(a, field), getattr(b, field),
-                                    path + (field,), level + 1)
-                if part is None:
-                    break
-                edits.extend(part)
-            else:
-                return tuple(edits)
+            if isinstance(a, (Neg, Poss)) and type(a.arg) is type(b.arg) and isinstance(a.arg, (Neg, Poss)):
+                part = self.unary_path(a, b, path, level)
+                if part is not None:
+                    return part
+            part = self.branches(a, b, path, level)
+            if part is not None:
+                return part
         for x, y, left, right in openings(a, b, r.s.spec):
             r.event("opening", path=path, source=left, target=right)
             part = self.compare(x, y, path, level + 1)
@@ -132,10 +170,12 @@ class Planner:
         return None
 
     def prove(self, goal, level):
-        r = self.run
         edits = self.compare(goal.left, goal.right, ("right",), level, isinstance(goal, E))
-        if not edits:
-            return
+        if edits:
+            self.replay(goal, level, edits)
+
+    def replay(self, goal, level, edits):
+        r = self.run
         initial = type(goal)(goal.left, goal.left)
         if not r.enter(initial, level + 1):
             return
@@ -165,3 +205,6 @@ class Planner:
             if not r.facts.get(after):
                 return
             context = r.facts[after][0]
+        if context.goal != goal:
+            raise RuntimeError("structural replay did not reach the requested goal")
+        return context

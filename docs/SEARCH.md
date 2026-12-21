@@ -177,7 +177,9 @@ reduced double-negation template across substitutions for p and q.
 contexts by subtree with a separate path for every occurrence. It indexes
 equivalences by both endpoints. Whichever parent arrives second can
 trigger a demanded conclusion. A late demand also probes the reverse
-index to find processed predecessors. Only facts that can still serve
+index to find processed predecessors. It checks the processed parents
+of directions, projections, Ad, Smp, chains and definition conversions
+even when their queue entries have already drained. Only facts that can still serve
 as parents under the depth limit enter these indexes. Backward calls
 subscribe to requested children and relevant arrow endpoints. Each new
 admission can invalidate a previous attempt. Retries coalesce by goal
@@ -188,7 +190,10 @@ cause retries.
 
 Each uncached nonidentity comparison consumes one candidate, including
 unsuccessful comparisons. Descending a child, trying an intermediate or
-opening aligned definitions increases the comparison level. Each distinct
+opening aligned definitions increases the comparison level. The planner
+can select the endpoint of a common unary path in one descent. Each
+inspected segment consumes a candidate (unary_segments). If that shortcut
+fails, ordinary child comparison remains available within budget. Each distinct
 seeded obligation consumes a state. Repeated visits and wakeups use the
 same state budget. Every proposed native construction, including every
 replayed edit, consumes a separate candidate and has depth one plus the
@@ -207,7 +212,24 @@ The historical proof ID M4.1 is retained for byte compatibility.
 The planner takes the first workable local decomposition and prefers
 facts satisfying more required dependencies, then small proofs. It does
 not enumerate all combinations or backtrack over every edit ordering.
-A long sequence can exceed depth even when regrouping it would work.
+When a flat sequence of sibling edits would exceed depth, the planner
+can prove the branches separately and apply the resulting equivalences
+in order of increasing proof depth (grouped_branches). Each local proof
+uses the same replay and admission checks. This heuristic can still miss
+other useful groupings.
 Openings that do not align heads, arbitrary intermediates and undemanded
 forward conclusions may be missed. Repeated occurrences can still cause
 many index probes. No bound implies completeness or minimality.
+
+### Additional audit coverage
+
+For an arrow with an implication as consequent, the searcher can try a
+proved context ending in the contrapositive and a separate equivalence
+between the consequent and that contrapositive. Reverse Sb at right
+then yields the goal. In S3 the context can be A8. In S4 it needs a
+checked recovery. A bare implication cannot justify this replacement.
+
+CLI delivery reserves a new directory and opens each file exclusively.
+On ordinary write errors it rolls back the files it created and removes
+the directory if empty. Abrupt process termination and concurrent changes
+to the directory are outside this cleanup guarantee.

@@ -8,7 +8,7 @@ from .. import kernel as k
 from ..derived import Ref
 from ..derived.modal import ALT, PRIMARY, S4
 from ..errors import SchemaMatchError
-from ..syntax import And, EquivS as E, Poss, StrictImp as I, pretty_formula as show
+from ..syntax import And, EquivS as E, Neg, Poss, StrictImp as I, pretty_formula as show
 from .joins import Rewrites
 from .library import Library, match
 from .plans import conversions, middles, occurrences, reductions, size, unbox
@@ -52,6 +52,7 @@ class Run:
         self.active, self.seeded, self.visited = set(), set(), set()
         self.queue = deque()
         self.rewrites = Rewrites()
+        self.projections = defaultdict(list)
         self.stack = []
         self.watch = defaultdict(dict)
         self.endpoints = defaultdict(dict)
@@ -153,7 +154,7 @@ class Run:
         self.queue.append(fact)
         if self.cfg.backward:
             self.wake(fact)
-        if method in ("rewrite", "forward-Sb", "structural-Sb"):
+        if method == "rewrite" or method.endswith("-Sb"):
             self.count("sb_applications")
         if method in ("definition", "forward-definition", "structural-definition"):
             self.count("definition_" + detail["direction"])
@@ -219,7 +220,7 @@ class Run:
             self.info["explored_depth"] = max(level, self.info["explored_depth"])
             self.seed(goal)
             if self.cfg.forward:
-                self.rewrites.demand(self, goal)
+                self.late_demand(goal)
         else:
             self.info["cache_hits"] += 1
         return True
@@ -333,6 +334,16 @@ class Run:
                     self.join(h, j, "transitivity")
             if self.facts[g] and not self.policy.require:
                 return
+        # Try contraposition inside an arrow. The context must itself
+        # be provable in the selected basis (e.g. A8 or its replay).
+        if isinstance(z, I) and isinstance(x, I):
+            opposite = I(Neg(z.right), Neg(z.left))
+            for context in self.solve(I(x, opposite), level + 1, True):
+                for law in self.solve(E(z, opposite), level + 1, True):
+                    self.offer(g, "contraposition-Sb",
+                               lambda: s.sb(law.ref, context.ref, "right", reverse=True),
+                               law, context, detail=dict(path=("right",), reverse=True,
+                                                         before=show(context.goal)))
         # A lifted arrow requires a theorem proving this particular lifting.
         pair = None
         if isinstance(x, Poss) and isinstance(z, Poss):
@@ -422,6 +433,42 @@ class Run:
                     self.enter(E(node, other), 2)
         self.saturate()
 
+    def late_demand(self, goal):
+        """Join parents already drained before the first demand for goal.
+
+        Queued parents will see the demand in saturate. Probe only matching
+        endpoints and exact predecessors among the processed facts here.
+        """
+        done = self.rewrites.processed
+        if not done:
+            return
+        s = self.s
+        if isinstance(goal, I):
+            for reverse, eq in enumerate((E(goal.left, goal.right), E(goal.right, goal.left))):
+                for h in done.get(eq, ()):
+                    self.offer(goal, "forward-direction", lambda: s.directions(h.ref)[reverse], h)
+            for a in self.outgoing.get(goal.left, ()):
+                if a in done.get(a.goal, ()):
+                    for b in done.get(I(a.goal.right, goal.right), ()):
+                        self.join(a, b, "forward-chain")
+        if isinstance(goal, And):
+            for a in done.get(goal.left, ()):
+                for b in done.get(goal.right, ()):
+                    self.offer(goal, "forward-Ad", lambda: s.ad(a.ref, b.ref), a, b)
+        for arrow in self.incoming.get(goal, ()):
+            if arrow in done.get(arrow.goal, ()):
+                for a in done.get(arrow.goal.left, ()):
+                    self.offer(goal, "forward-Smp", lambda: s.smp(a.ref, arrow.ref), a, arrow)
+        for h, right in self.projections.get(goal, ()):
+            self.offer(goal, "forward-project", lambda: s.project(h.ref, right=right), h)
+        for before, kind, direction, path in conversions(goal, s.spec):
+            self.time_check()
+            for h in done.get(before, ()):
+                self.offer(goal, "forward-definition",
+                           lambda: s.convert(h.ref, kind, direction, *path), h,
+                           detail=dict(path=path, direction=direction, definition=kind))
+        self.rewrites.demand(self, goal)
+
     def saturate(self):
         """Only join indexed facts that land in the current demand set."""
         s = self.s
@@ -446,6 +493,7 @@ class Run:
                     self.offer(h.goal.right, "forward-Smp", lambda: s.smp(f.ref, h.ref), f, h)
             if isinstance(a, And):
                 for right, part in enumerate((a.left, a.right)):
+                    self.projections[part].append((f, bool(right)))
                     if part in self.wanted:
                         self.offer(part, "forward-project", lambda: s.project(f.ref, right=bool(right)), f)
             if isinstance(a, E):
