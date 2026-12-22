@@ -163,3 +163,67 @@ Reversing those insertions gave 24 nodes. M4.2 produced 24 nodes in
 both orders, also when demand arrived last. See
 [the regression tests](../tests/search/test_structural.py) for the
 controlled runs. These experiments leave independent audit open.
+
+## M4.3A factor benchmark
+
+The [generator](../scripts/benchmark_algebraic.py) uses the two ordered
+atom lists p,q,r and p,q,r,s. For each connective it fixes the original
+left fold and enumerates permutations of every nonempty selection.
+Recursive splits at each interior boundary produce all full binary
+parenthesizations. Full selections give equivalences. Proper selections
+give arrows out of the conjunction or into the disjunction. The two
+sizes contribute 12 + 120 equivalences and 9 + 64 arrows per connective.
+Both AST and printed-form uniqueness checks give 410. Rows 410 through
+414 are supplementary examples excluded from all population totals.
+
+Run from the implementation checkout. Use the same generator and
+structural profile definitions with the baseline package to compare.
+
+```sh
+set -eu
+candidate=$PWD
+d=$(mktemp -d)
+echo "$d"
+git worktree add --detach "$d/F" 03384e2a33174d59dd3733c86627204d46fb2365
+export PYTHONHASHSEED=17
+for mode in default free minimal large compose both
+do
+  PYTHONPATH="$d/F/src:$candidate" python -m scripts.benchmark_algebraic "$mode" > "$d/F-$mode"
+  PYTHONPATH="$candidate/src" python -m scripts.benchmark_algebraic "$mode" --export "$d/proof-$mode" > "$d/A-$mode"
+done
+git worktree add --detach "$d/M" 775c8ed2b78f7d1dfde8da19dc7da0dbd68a0d39
+(cd "$d/M" && PYTHONPATH="$PWD/src" python "$candidate/scripts/check_search_review.py" "$d/proof-default" --jobs 2)
+```
+
+F is the reviewed M4.2 commit above. A denotes the local M4.3A
+implementation. Free excludes B5. Minimal excludes B5 and B7. Large
+uses depth 16, 3000 states, 12000 candidates, formula size 320,
+6000 nodes and 40 seconds. Compose disables exact and direct matches.
+Both adds the B5 exclusion to Compose. Other settings retain defaults.
+
+| Mode | F solved | A solved | A states | A candidates | A native nodes | A seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| default | 92 | 410 | 9714 | 17133 | 28864 | 21.46 |
+| free | 92 | 410 | 9714 | 17133 | 28864 | 21.17 |
+| minimal | 92 | 410 | 9714 | 17133 | 28864 | 21.41 |
+| large | 97 | 410 | 9818 | 17494 | 28781 | 21.16 |
+| compose | 88 | 408 | 9868 | 17355 | 28902 | 21.60 |
+| both | 88 | 408 | 9868 | 17355 | 28902 | 21.69 |
+
+Times sum per-call elapsed seconds during concurrent local runs.
+Native counts sum reachable nodes per successful document. The default
+maximum was 125 nodes, 100 states and 88 candidates across individual
+runs. The dependency union was B1 B2 B3 B4 B6 in every profile.
+The two misses in each composition profile were the immediate B2
+projections onto the original left subtree, at indices 3 and 38.
+All 408 composition successes avoided an earlier copy of the goal
+in their DAG. Default proofs were byte-identical at hash seeds 17 and 89.
+
+The original 59 certificates retained their bytes. The earlier 72-case
+family passed in all four modes, and the previous review's 240 generated
+and 96 holdout goals passed at default settings. With B5 and B7 excluded,
+tests on left folds against balanced reversals, cycles, nonadjacent
+duplicates and reversed alternating subsets all succeeded for 5, 6, 8,
+12, 16 and 24 atoms. At 32 only the two subset cases succeeded.
+The other six reached 1200 candidates. These observations are specific
+to the inputs and execution environment.

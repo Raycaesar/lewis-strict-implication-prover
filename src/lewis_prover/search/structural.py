@@ -162,6 +162,13 @@ class Planner:
                 prefix = (Conversion(path, left, "expand"),) if left else ()
                 suffix = (Conversion(path, right, "contract"),) if right else ()
                 return prefix + part + suffix
+        # A local equivalence is usable only after admission as a fact.
+        if not root and (isinstance(a, (And, Or)) or isinstance(b, (And, Or))):
+            eq = E(a, b)
+            if eq not in r.active and eq in r.seeded:
+                r.algebra.try_goal(eq)
+                if r.facts[eq]:
+                    return (Replacement(path, r.facts[eq][0], False),)
         if level < r.cfg.max_depth:
             part = self.overlap(a, b, path, level)
             if part:

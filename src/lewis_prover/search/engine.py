@@ -8,7 +8,9 @@ from .. import kernel as k
 from ..derived import Ref
 from ..derived.modal import ALT, PRIMARY, S4
 from ..errors import SchemaMatchError
-from ..syntax import And, EquivS as E, Neg, Poss, StrictImp as I, pretty_formula as show
+from ..syntax import And, EquivS as E, Neg, Or, Poss, StrictImp as I, pretty_formula as show
+from .algebraic import Algebra, factors
+from .global_planner import Agenda
 from .joins import Rewrites
 from .library import Library, match
 from .plans import conversions, middles, occurrences, reductions, size, unbox
@@ -63,6 +65,8 @@ class Run:
         self.wanted = set()
         self.demand = defaultdict(dict)
         self.time_check()
+        self.agenda = None
+        self.algebra = Algebra(self)
         self.library = Library(session, alternatives=bool(policy.require))
 
     def count(self, key):
@@ -112,9 +116,9 @@ class Run:
             todo.extend(parents)
         return len(seen), frozenset(deps)
 
-    def offer(self, goal, method, make, *parents, detail=""):
+    def offer(self, goal, method, make, *parents, detail="", macro_depth=1):
         self.charge("generated_candidates", "max_candidates")
-        depth = 1 + max((p.depth for p in parents), default=0)
+        depth = max(macro_depth, 1 + max((p.depth for p in parents), default=0))
         if depth > self.cfg.max_depth or size(goal) > self.cfg.max_formula_size:
             reason = "max_depth" if depth > self.cfg.max_depth else "max_formula_size"
             self.prune(reason)
@@ -125,6 +129,18 @@ class Run:
         self.time_check()
         if self.s.formula(ref) != goal:
             raise RuntimeError(f"wrong conclusion from {method}")
+        if self.agenda and not self.cfg.direct:
+            # A suspended child must not smuggle in the excluded root.
+            seen, todo = set(), [ref]
+            while todo:
+                node = todo.pop()
+                if node in seen:
+                    continue
+                if node is not ref and node.formula == self.goal:
+                    self.count("excluded_root_uses")
+                    return
+                seen.add(node)
+                todo.extend(self.s._steps[node][0])
         nodes, deps = self.reachable(ref)
         if nodes > self.cfg.max_proof_nodes or deps & self.policy.forbid:
             reason = "max_proof_nodes" if nodes > self.cfg.max_proof_nodes else "dependency_policy"
@@ -164,6 +180,10 @@ class Run:
             self.reason = "dependency_policy"
             self.count("pruned_dependency_policy")
             self.event("missing", schemas=sorted(self.policy.require - deps))
+
+        # Do not spend the last candidate on propagating a solved root.
+        if self.agenda:
+            self.agenda.notify(fact)
 
     def seed(self, goal):
         """Direct facts include restricted Sa instances used by both directions."""
@@ -270,8 +290,19 @@ class Run:
                     self.offer(g, "iteration", lambda: s.fold(cursor, layers), detail=layers)
                     if self.facts[g] and not self.policy.require:
                         return
-        if isinstance(g, E) and g.left != g.right:
-            Planner(self).prove(g, level)
+        if isinstance(g, I) or (isinstance(g, E) and g.left != g.right):
+            # Keep short structural comparisons and ordinary projection
+            # chains first. Avoid branching over long products or duals.
+            wide = any(sum(1 for _ in factors(t, type(t))) > 4
+                       for t in (g.left, g.right) if isinstance(t, (And, Or)))
+            early = wide or (isinstance(g, I) and isinstance(g.right, Or))
+            local = Planner(self).prove if isinstance(g, E) else self.arrows
+            if early:
+                self.algebra.try_goal(g)
+            if not self.facts[g] or self.policy.require:
+                local(g, level)
+            if not early and (not self.facts[g] or self.policy.require):
+                self.algebra.try_goal(g)
             if self.facts[g] and not self.policy.require:
                 return
         if isinstance(g, (And, E)):
@@ -284,8 +315,6 @@ class Run:
                         self.offer(g, "equivalence", lambda: s.equivalence(h.ref, j.ref), h, j)
                     else:
                         self.offer(g, "adjunction", lambda: s.ad(h.ref, j.ref), h, j)
-        if isinstance(g, I):
-            self.arrows(g, level)
         if not self.facts[g] or self.policy.require:
             self.rewrite(g, level)
         if isinstance(g, I) and g.left != g.right and (not self.facts[g] or self.policy.require):
@@ -378,6 +407,15 @@ class Run:
         try:
             if not self.enter(self.goal, 1):
                 return None
+            if self.cfg.global_only:
+                if isinstance(self.goal, (I, E)) and self.goal.left == self.goal.right:
+                    make = self.s.identity if isinstance(self.goal, I) else self.s.reflexive
+                    self.offer(self.goal, "reflexivity", lambda: make(self.goal.left))
+                if isinstance(self.goal, (I, E)):
+                    self.algebra.try_goal(self.goal)
+                Agenda(self).search()
+                self.info["plans_exhausted"] = True
+                return None
             if self.cfg.max_depth > 1 and self.cfg.forward:
                 self.forward()
             if self.cfg.backward:
@@ -391,6 +429,8 @@ class Run:
                 del self.dirty[task]
                 self.count("reactivations")
                 self.solve(*task)
+            if self.cfg.global_search and self.cfg.backward:
+                Agenda(self).search()
             self.time_check()
             self.info["plans_exhausted"] = True
             self.event("exhausted", reason=self.reason)

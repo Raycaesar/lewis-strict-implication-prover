@@ -31,6 +31,9 @@ class SearchConfig:
     backward: bool = True
     forward: bool = True
     direct: bool = True
+    global_search: bool = True
+    global_only: bool = False
+    improve: bool = False
 
     def validate(self):
         for key, value in vars(self).items():
@@ -117,6 +120,9 @@ class SearchEngine:
             info.update(primitive_node_count=len(out.ids), primitive_dependencies=sorted(out.dependencies),
                         strategy=fact.method, rules=dict(out.rules), plan=fact.plan,
                         root=out.checked.certificate.root)
+            if config.improve and len(out.ids) > 1:
+                from .improve import improve
+                out = improve(run, out)
             return finish(PROVED, "verified", out)
         except Stop as exc:
             return finish(BOUNDED, str(exc))

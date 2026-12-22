@@ -29,6 +29,10 @@ def arguments():
     parser.add_argument("--no-b5", action="store_true")
     parser.add_argument("--no-exact", action="store_true", help="disable exact retrieval")
     parser.add_argument("--no-direct", action="store_true", help="skip whole-goal matches")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--no-global", action="store_true")
+    modes.add_argument("--global-only", action="store_true")
+    parser.add_argument("--improve", action="store_true")
     for key, value in vars(SearchConfig()).items():
         if type(value) is not bool:
             parser.add_argument("--" + key.replace("_", "-"), type=type(value),
@@ -62,7 +66,8 @@ def main():
         out = destination(args.output)
         policy = Policy(frozenset(args.require), frozenset(args.forbid) |
                         ({"B5"} if args.no_b5 else set()))
-        config = SearchConfig(exact=not args.no_exact, direct=not args.no_direct,
+        config = SearchConfig(global_search=not args.no_global, global_only=args.global_only,
+                              improve=args.improve, exact=not args.no_exact, direct=not args.no_direct,
                               **{k: v for k, v in vars(args).items()
                                  if k.startswith("max_") or k == "timeout"})
         result = prove(args.goal, args.system, args.basis, policy=policy, config=config)
